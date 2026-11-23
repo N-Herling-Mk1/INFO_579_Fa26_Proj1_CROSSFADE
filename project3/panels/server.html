@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project 3 companion server: design intent</title>
+<link rel="icon" href="../../assets/images/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/favicon-32.png">
+<link rel="stylesheet" href="../../assets/site.css?v=3f1e8bb3">
+<style>
+  .deltable th.dl, .deltable td.dl { text-align: right; white-space: nowrap; width: 1%; }
+  pre.arch { font: 13px/1.5 var(--mono); background: #f6f8fa; border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; overflow-x: auto; color: var(--ink); }
+  ol.rules li, ul.tight li { margin: 6px 0; }
+  .tag-ok { font: 12px var(--mono); color: #1f7a3a; }
+  .tag-open { font: 12px var(--mono); color: var(--amber); }
+</style>
+</head>
+<body>
+<div class="panel">
+  <h1>Companion server: design intent</h1>
+  <p class="group-line">INFO 579 &middot; Project 3 &middot; info579_group_1 &middot; Herling, Nathan &middot; Pabari, Nidhi Nilesh</p>
+  <p class="lede">A local, Docker-run companion to the graded work: it runs each <code>find</code> query and pipeline exactly as submitted against a real MongoDB, and shows the result next to the answer computed independently from the Project 1 data.</p>
+  <div class="callout pending"><p><strong>Design only (Nov 22, 2026).</strong> No server code exists yet. The files it will be built on (the five deliverables and the test harness) are in the repository and pass all 80 tests on MongoDB 8.0. Nothing here goes into the graded zip.</p></div>
+
+  <h2>Decisions</h2>
+  <ul class="prose tight">
+    <li><span class="tag-ok">[agreed Nov 22]</span> <b>Where:</b> in this repository, extending the site. The static Project 1&ndash;3 pages keep working with no server running.</li>
+    <li><span class="tag-ok">[agreed Nov 22]</span> <b>First build:</b> a live query console only. The flair (replica set, peer-to-peer nodes) and an in-browser test runner can come later.</li>
+    <li><span class="tag-ok">[agreed Nov 22]</span> <b>Order:</b> lock the deliverables and tests first, then build the site on them. <span class="mark done">done</span></li>
+  </ul>
+
+  <h2>Architecture</h2>
+<pre class="arch">docker compose up
+ ├─ mongo   mongo:8, on the compose network only (no port on the host)
+ └─ web     python:3.12-slim + mongosh + Flask (gunicorn) -&gt; http://127.0.0.1:5579
+             ├─ /            the existing static site, served as it is today
+             └─ /api/p3/...  the console's backend</pre>
+  <table class="deltable">
+    <thead><tr><th>Route</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>GET /api/p3/health</code></td><td>Mongo ping and version, mongosh version, document count in <code>crossfade.tracks</code></td></tr>
+      <tr><td><code>POST /api/p3/reset</code></td><td>Drop <code>crossfade</code>, run <code>collection_creation.js</code></td></tr>
+      <tr><td><code>GET /api/p3/commands</code></td><td>F1&ndash;F7 and A1&ndash;A6 parsed from the deliverables: tag, use cases, requirements, comment, code</td></tr>
+      <tr><td><code>POST /api/p3/run/&lt;tag&gt;</code></td><td>Run the real file through <code>tests/capture.js</code>; return the result documents, time taken, the oracle's expected answer and whether they match</td></tr>
+    </tbody>
+  </table>
+  <p class="prose"><b>Console page</b> (a new Project 3 page in this shell): the command list on the left, the selected command's comment and code in the middle, its result on the right as a table or JSON, and a match/mismatch badge against the oracle.</p>
+
+  <h2>Design rules</h2>
+  <ol class="prose rules">
+    <li><b>Only the committed <code>.js</code> files run.</b> No free-form query box: nothing typed into the page reaches the database, and what is shown is exactly what gets submitted.</li>
+    <li><b>One code path with the tests.</b> The server reuses <code>tests/capture.js</code> (runs a script in mongosh and records each command with its result) and <code>tests/oracle.py</code> (expected answers from <code>data.csv</code>), so the console and the tests cannot disagree.</li>
+    <li><b>Mongo stays inside Docker.</b> A native MongoDB service may already be using port 27017; the compose database does not touch it.</li>
+    <li><b>Dev loop:</b> native Flask with auto-reload against a local <code>mongod</code> during development; Docker only at ship time. <code>boot_p3.ps1</code> starts Docker Desktop if it is down, runs <code>compose up</code> and smoke-tests every route, with progress output.</li>
+    <li><b>Offline-safe.</b> Opened without the server (plain files or GitHub Pages), the console page says &ldquo;server offline&rdquo; and how to start it; the rest of the site is unaffected.</li>
+    <li><b>No synthetic data.</b> The database is what <code>collection_creation.js</code> builds; the expected answers come from <code>data.csv</code>, the export of the graded <code>data.xlsx</code>.</li>
+  </ol>
+
+  <h2>Initial build files (in the repository)</h2>
+  <table class="deltable">
+    <thead><tr><th>File</th><th>Role</th><th class="dl">Get</th></tr></thead>
+    <tbody>
+      <tr><td><code>deliverables/collection.json</code></td><td>Task 1: 15 track documents, Extended JSON</td><td class="dl"><a href="../deliverables/collection.json" download>download</a></td></tr>
+      <tr><td><code>deliverables/collection.pdf</code></td><td>Task 1: the boundary paragraph</td><td class="dl"><a href="../deliverables/collection.pdf" download>download</a></td></tr>
+      <tr><td><code>deliverables/collection_creation.js</code></td><td>Task 2: <code>$jsonSchema</code> validator, <code>insertMany</code>, 3 indexes</td><td class="dl"><a href="../deliverables/collection_creation.js" download>download</a></td></tr>
+      <tr><td><code>deliverables/find_queries.js</code></td><td>Task 3: F1&ndash;F7</td><td class="dl"><a href="../deliverables/find_queries.js" download>download</a></td></tr>
+      <tr><td><code>deliverables/aggregate_pipelines.js</code></td><td>Task 4: A1&ndash;A6</td><td class="dl"><a href="../deliverables/aggregate_pipelines.js" download>download</a></td></tr>
+      <tr><td><code>scripts/build_collection.py</code></td><td>Writes <code>collection.json</code> and <code>collection_creation.js</code> from the same Project 1 rows</td><td class="dl"><a href="../scripts/build_collection.py" download>download</a></td></tr>
+      <tr><td><code>scripts/build_collection_pdf.py</code></td><td>Writes <code>collection.pdf</code></td><td class="dl"><a href="../scripts/build_collection_pdf.py" download>download</a></td></tr>
+      <tr><td><code>tests/capture.js</code></td><td>mongosh shim: records each <code>find</code>/<code>aggregate</code> with its result. <b>Reused by the console.</b></td><td class="dl"><a href="../tests/capture.js" download>download</a></td></tr>
+      <tr><td><code>tests/oracle.py</code></td><td>Expected answers from <code>data.csv</code>, independent of the deliverables. <b>Reused by the console.</b></td><td class="dl"><a href="../tests/oracle.py" download>download</a></td></tr>
+      <tr><td><code>tests/conftest.py</code></td><td>Finds files and the server, parses tagged commands, compares values</td><td class="dl"><a href="../tests/conftest.py" download>download</a></td></tr>
+      <tr><td><code>tests/test_collection.py</code></td><td>37 tests: Tasks 1&ndash;2</td><td class="dl"><a href="../tests/test_collection.py" download>download</a></td></tr>
+      <tr><td><code>tests/test_queries.py</code></td><td>30 tests: Tasks 3&ndash;4</td><td class="dl"><a href="../tests/test_queries.py" download>download</a></td></tr>
+      <tr><td><code>tests/test_mutants.py</code></td><td>13 planted bugs; all must be caught</td><td class="dl"><a href="../tests/test_mutants.py" download>download</a></td></tr>
+      <tr><td><code>tests/README.md</code></td><td>How to run the tests and what they could miss</td><td class="dl"><a href="../tests/README.md" download>download</a></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Planned files (not written yet)</h2>
+  <table class="deltable">
+    <thead><tr><th>File</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><code>docker-compose.yml</code> (repo root)</td><td>The <code>mongo</code> and <code>web</code> services</td></tr>
+      <tr><td><code>project3/server/Dockerfile</code></td><td>python:3.12-slim + mongosh + the app</td></tr>
+      <tr><td><code>project3/server/app.py</code></td><td>Flask: serves the site and <code>/api/p3/*</code></td></tr>
+      <tr><td><code>project3/server/requirements.txt</code></td><td>flask, gunicorn, pymongo</td></tr>
+      <tr><td><code>project3/panels/console.html</code></td><td>The console page</td></tr>
+      <tr><td><code>boot_p3.ps1</code></td><td>Start, smoke-test and stop the stack</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Open questions</h2>
+  <ol class="prose rules">
+    <li><span class="tag-open">[open]</span> <b>Free-form query box:</b> leave it out (recommended), or add one that is read-only and has a timeout?</li>
+    <li><span class="tag-open">[open]</span> <b>Mongo port on the host:</b> keep it internal, or also map it to 27018 so Compass can open the console's database?</li>
+    <li><span class="tag-open">[open]</span> <b>Web port:</b> 5579 proposed.</li>
+  </ol>
+  <div class="toolbar">
+    <a class="btn" href="../docs/server_design.md" download>Download this note (server_design.md)</a>
+  </div>
+</div>
+</body>
+</html>
