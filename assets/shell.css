@@ -31,6 +31,7 @@
 [data-acc="p3"]     { --acc: #00ff41; --acc-glow: rgba(0, 255, 65, .55); }
 [data-acc="design"] { --acc: #b06cff; --acc-glow: rgba(176, 108, 255, .55); }
 [data-acc="history"] { --acc: #f5d547; --acc-glow: rgba(245, 213, 71, .55); }
+[data-acc="crossbones"] { --acc: #39ff14; --acc-glow: rgba(57, 255, 20, .6); }
 
 html:has(body.shell-body) { scrollbar-gutter: auto; }
 html, body.shell-body { height: 100%; }
@@ -141,6 +142,13 @@ body.shell-body ::-webkit-scrollbar-track { background: transparent; }
 @keyframes sh-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
 .tb-repo { flex: 0 0 auto; display: grid; place-items: center; width: 44px; height: var(--sh-btn);
   color: var(--sh-dim); background: rgba(0,229,255,.03); border: 1px solid var(--sh-border); border-radius: 8px; transition: all .18s; }
+/* CROSSBONES door: the skull flag, green neon to match its outline */
+.tb-xb { flex: 0 0 auto; display: grid; place-items: center; width: 50px; height: var(--sh-btn); transition: all .18s, height .45s ease;
+  background: rgba(57,255,20,.04); border: 1px solid rgba(57,255,20,.28); border-radius: 8px; }
+.tb-xb img { width: 40px; height: 40px; max-height: calc(var(--sh-btn) - 10px); width: auto; filter: drop-shadow(0 0 3px rgba(57,255,20,.35)); transition: transform .18s, filter .18s; }
+.tb-xb:hover, .tb-xb:focus-visible { outline: none; border-color: #39ff14; box-shadow: 0 0 14px rgba(57,255,20,.55); background: rgba(57,255,20,.09); }
+.tb-xb:hover img, .tb-xb:focus-visible img { transform: scale(1.08) rotate(-4deg); filter: drop-shadow(0 0 7px rgba(57,255,20,.8)); }
+.tb-xb[aria-current] { border-color: #39ff14; background: rgba(57,255,20,.14); box-shadow: 0 0 18px rgba(57,255,20,.6), inset 0 0 12px rgba(57,255,20,.2); }
 .tb-snd { flex: 0 0 auto; display: grid; place-items: center; width: 44px; height: var(--sh-btn); padding: 0; cursor: pointer;
   color: var(--sh-dim); background: rgba(0,229,255,.03); border: 1px solid var(--sh-border); border-radius: 8px; transition: all .18s, height .45s ease; }
 .tb-snd:hover, .tb-snd:focus-visible { color: var(--sh-text); border-color: var(--sh-cyan); box-shadow: 0 0 12px var(--sh-glow-c); outline: none; }
@@ -254,7 +262,7 @@ body.shell-body ::-webkit-scrollbar-track { background: transparent; }
 @media (max-width: 560px) {
   .sh-brand { display: none; }
   .tb-btn .l { display: none; } .tb-btn .ls { display: block; font-size: 10px; letter-spacing: .06em; }
-  .tb-nav { gap: 4px; } .tb-btn { padding: 0 7px; } .topbar { gap: 8px; padding: 0 10px; } .tb-repo, .tb-snd { display: none; }
+  .tb-nav { gap: 4px; } .tb-btn { padding: 0 7px; } .topbar { gap: 8px; padding: 0 10px; } .tb-repo, .tb-snd, .tb-xb { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .topbar::after, .sh-led, .veil .vbar::after, .rail-toggle.blink, .side-logo .tv-led { animation: none; }
@@ -316,8 +324,8 @@ body.compact .sh-tag { font-size: 11px; }
 .bt-hint { margin-top: 15px; text-align: center; font: 16.1px/1 var(--stm); letter-spacing: .2em; text-transform: uppercase; color: var(--sh-faint); }
 .boot.wait { cursor: pointer; }
 /* locked while booting (index.html makes the top bar, rail and panel inert): controls dimmed, then fade up */
-.topbar .tb-nav, .topbar .tb-snd, .topbar .tb-repo, .topbar .sh-brand { transition: opacity .5s ease, filter .5s ease; }
-.app.booting .topbar .tb-nav, .app.booting .topbar .tb-snd, .app.booting .topbar .tb-repo, .app.booting .topbar .sh-brand {
+.topbar .tb-nav, .topbar .tb-snd, .topbar .tb-repo, .topbar .tb-xb, .topbar .sh-brand { transition: opacity .5s ease, filter .5s ease; }
+.app.booting .topbar .tb-nav, .app.booting .topbar .tb-snd, .app.booting .topbar .tb-repo, .app.booting .topbar .tb-xb, .app.booting .topbar .sh-brand {
   opacity: .35; filter: saturate(.3); }
 [inert], [inert] * { cursor: default; }
 @media (prefers-reduced-motion: reduce) { .boot { display: none; } }

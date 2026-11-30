@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CROSSBONES | CROSSFADE</title>
+<meta name="description" content="CROSSBONES: a CROSSFADE side project. A text-search crawler that scores songs with the BEARDOWN / FORGE genre models and recommends the ones between genres.">
+<link rel="icon" href="../assets/images/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
+<noscript><meta http-equiv="refresh" content="0; url=../#crossbones"></noscript>
+<script>
+/* Lives in the site shell. Keep deep links working: crossbones/#x -> ../#crossbones/x */
+(function () {
+  var h = location.hash.replace(/^#/, "");
+  var url = new URL("../#crossbones" + (h ? "/" + h : ""), location.href).href;
+  try { (window.top || window).location.replace(url); } catch (e) { location.replace(url); }
+})();
+</script>
+</head>
+<body>
+<p><a href="../#crossbones">Continue to CROSSBONES on the CROSSFADE site</a>.</p>
+</body>
+</html>

@@ -27,6 +27,7 @@ iframe that every page loads into. Routes are hashes: `#<section>/<page>[/<ancho
 | `#p3/overview`, `#p3/aggregate`, `#p3/queries`, `#p3/tests`, `#p3/flair`, `#p3/setup`, `#p3/brief` | `project3/panels/<panel>.html` |
 | `#home/p3brief` | `project3/panels/brief.html` |
 | `#design` | `design/panel.html` |
+| `#crossbones` (skull button, top right; no tab) | `crossbones/panel.html` |
 
 `project1/index.html`, `project2/index.html`, `project3/index.html` and `design/index.html` are now redirect
 stubs (`project2/#usecases` → `#p2/usecases`), so old links and bookmarks still work. Links inside a panel that
@@ -47,6 +48,7 @@ tools/           stamp_assets.py: tags every link to site.css / shell.css / spla
                  export_p1_data.py: data.xlsx -> project1/data_export/ (data.csv + one CSV per table + zip)
 assets/vendor/   jszip.min.js (JSZip 3.10.1, MIT): builds the Project 1 submission zip in the browser
 design/          top-level design (panel.html)
+crossbones/      CROSSBONES side project (not graded): panel.html, the page behind the skull button
 project1/        Database Design: deliverables, sources, docs, panels
   data_export/   the graded data.xlsx as data.csv (whole sheet) and csv/<table>.csv, plus crossfade_project1_data.zip
   brief/         (to add) info579_project01.pdf; the Project 1 page shows it once it exists
