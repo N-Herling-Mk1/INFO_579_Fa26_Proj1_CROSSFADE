@@ -26,6 +26,7 @@ brief/info579_project03.pdf          the assignment brief
 design/crossfade_p3_aggregate.svg    aggregate-boundary diagram (dark); _light.svg on white
 design/example_document_4818.json    one real document of the proposed collection (Extended JSON)
 docs/p3_plan.md                      the plan: boundary, draft queries, tests, flair, open decisions
+docs/local_mongodb_setup.md          native MongoDB 9.0.8 install on the Windows laptop (Nov 29) and its gotchas; site page #p3/setup
 scripts/build_aggregate_svg.py       rebuilds both diagrams
 scripts/build_example_document.py    rebuilds the example document from the Project 1 data
 panels/                              site pages: overview, aggregate, queries, tests, flair, brief

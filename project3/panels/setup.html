@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local MongoDB setup</title>
+<link rel="icon" href="../../assets/images/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/favicon-32.png">
+<link rel="stylesheet" href="../../assets/site.css?v=3f1e8bb3">
+<style>
+  pre.cmd { font: 13px/1.5 var(--mono); background: #f6f8fa; border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; overflow-x: auto; color: var(--ink); margin: 8px 0 14px; }
+  .deltable td code { white-space: nowrap; }
+  table.fix { border-collapse: collapse; width: 100%; font-size: 14.5px; table-layout: fixed; }
+  table.fix th, table.fix td { padding: 9px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  table.fix th { font: 600 13px var(--body); color: var(--ink-2); background: #f3f7fa; }
+  table.fix col.c1 { width: 34%; } table.fix col.c2 { width: 30%; } table.fix col.c3 { width: 36%; }
+  ol.steps li { margin: 10px 0; }
+  ul.tight li { margin: 6px 0; }
+  .tag-ok { font: 12px var(--mono); color: #1f7a3a; }
+  .tag-open { font: 12px var(--mono); color: var(--amber); }
+</style>
+</head>
+<body>
+<div class="panel">
+  <h1>Local MongoDB setup</h1>
+  <p class="group-line">Project 3 &middot; environment &middot; installed Nov 29, 2026 &middot; Windows laptop</p>
+  <p class="lede">How MongoDB was installed natively on the Windows laptop with <code>winget</code>, how it was checked, and the problems hit along the way. It was first used to test the Unit 13 assignment, before any Project 3 run.</p>
+  <div class="callout pending"><p><strong>Installed and verified (Nov 29, 2026).</strong> MongoDB Server 9.0.8 runs as a Windows service, with mongosh 2.14.1 and Database Tools 100.20.1. The 80 Project 3 tests last passed on MongoDB 8.0 (Nov 22) and have <em>not</em> been re-run on 9.0.8 yet.</p></div>
+
+  <div class="prose">
+  <h2>What is installed</h2>
+  <table class="deltable">
+    <thead><tr><th>Component</th><th>winget Id</th><th>Version</th><th>Folder (on PATH)</th></tr></thead>
+    <tbody>
+      <tr><td>Server (<code>mongod</code>)</td><td><code>MongoDB.Server</code></td><td>9.0.8</td><td><code>C:\Program Files\MongoDB\Server\9.0\bin</code></td></tr>
+      <tr><td>Shell (<code>mongosh</code>)</td><td><code>MongoDB.Shell</code></td><td>2.14.1</td><td><code>%LOCALAPPDATA%\Programs\mongosh</code></td></tr>
+      <tr><td>Database Tools (<code>mongoimport</code>, &hellip;)</td><td><code>MongoDB.DatabaseTools</code></td><td>100.20.1</td><td><code>C:\Program Files\MongoDB\Tools\100\bin</code></td></tr>
+    </tbody>
+  </table>
+  <p>The server runs as the Windows service <code>MongoDB</code> (status Running, start type Automatic) on <code>mongodb://localhost:27017</code>. Before this, a search of Program Files and <code>%LOCALAPPDATA%</code> found no MongoDB on the laptop.</p>
+
+  <h2>Install steps</h2>
+  <ol class="steps">
+    <li><b>Use an admin shell.</b> The server installer registers a Windows service, which needs admin rights. Check first:
+<pre class="cmd">([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)</pre>
+      If it prints <code>False</code>, open Win+X &rarr; Terminal (Admin), or run <code>Start-Process powershell -Verb RunAs</code>.</li>
+    <li><b>Confirm the package Ids</b> with <code>winget search MongoDB --source winget</code>, then install:
+<pre class="cmd">$a = "--accept-package-agreements","--accept-source-agreements","-e"
+winget install --id MongoDB.Server        @a
+winget install --id MongoDB.Shell         @a
+winget install --id MongoDB.DatabaseTools @a</pre></li>
+    <li><b>Add the folders to the user PATH</b> (the server and tools installers don't do it):
+<pre class="cmd">$bins = Get-ChildItem "C:\Program Files\MongoDB","C:\Program Files\mongosh","$env:LOCALAPPDATA\Programs" -Recurse -Include mongod.exe,mongosh.exe,mongoimport.exe -EA 0 | % DirectoryName | Sort-Object -Unique
+"found:"; $bins
+$user = [Environment]::GetEnvironmentVariable("Path","User")
+[Environment]::SetEnvironmentVariable("Path", ((($user -split ';') + $bins | ? { $_ }) | Select-Object -Unique) -join ';', "User")</pre></li>
+    <li><b>Close every Windows Terminal window</b>, open a new one, and verify:
+<pre class="cmd">mongod --version; mongosh --version; mongoimport --version
+Get-Service MongoDB | ft Name, Status, StartType
+mongosh --quiet --eval "db.runCommand({ping:1})"     # { ok: 1 }</pre></li>
+  </ol>
+
+  <h2>Problems hit, and fixes</h2>
+  <table class="fix">
+    <colgroup><col class="c1"><col class="c2"><col class="c3"></colgroup>
+    <thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td><code>mongod</code>, <code>mongosh</code>, <code>mongoimport</code> "not recognized" after install, even though PATH was saved</td>
+          <td>A new Windows Terminal tab copies the environment from when Terminal itself started, so it doesn't see the new PATH</td>
+          <td>Close all Terminal windows and reopen, or reload PATH in the current session:<br><code>$env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User")</code></td></tr>
+      <tr><td><code>mongoimport</code>: <code>Failed: invalid $date value string: 2017-03-19</code>, 0 documents imported</td>
+          <td><code>mongoimport</code> needs a full timestamp in <code>$date</code>. The Unit 13 <code>employee.json</code> has dates only (<code>"2017-03-19"</code>)</td>
+          <td>Import a copy with <code>T00:00:00Z</code> appended to each date (written to <code>%TEMP%</code>; the original is untouched), then check that <code>$type: "date"</code> matches every document. <b>Project 3's <code>collection.json</code> already uses full timestamps, so it isn't affected.</b></td></tr>
+      <tr><td>A multi-line paste ran its lines in the wrong order (a file was written before the variable it used was set)</td>
+          <td>Pasting several lines at once into this terminal didn't run them in sequence</td>
+          <td>Paste lines that depend on each other one at a time, or put them in a <code>.ps1</code> file</td></tr>
+      <tr><td><code>mongosh --eval '... "$equipment" ...'</code> &rarr; <code>ReferenceError: $equipment is not defined</code></td>
+          <td>Windows PowerShell 5.1 strips <code>"</code> characters inside an argument before passing it to an external program</td>
+          <td>Run the command inside interactive <code>mongosh</code>, or put it in a <code>.js</code> file and use <code>--file</code></td></tr>
+      <tr><td><code>clear</code> &rarr; <code>ReferenceError: clear is not defined</code> in mongosh</td>
+          <td>mongosh has no <code>clear</code> command</td>
+          <td><code>cls</code> or Ctrl+L</td></tr>
+      <tr><td>A long pasted line looks mangled when mongosh echoes it (e.g. <code>inpuinput:</code>)</td>
+          <td>mongosh redrawing the line on screen; the command runs as pasted</td>
+          <td>Ignore it. A real typo would raise an error instead of returning results</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Smoke test</h2>
+  <p>The first workload was the INFO 579 Unit 13 assignment (<code>find</code> queries on a <code>business</code> database): 9 employee and 11 training documents imported, every <code>hire_date</code> stored as a Date, 10 of 10 count checks passed, and every document returned by the 7 <code>find</code> queries had its <code>_id</code>. One of those queries uses a <code>$filter</code> expression in a <code>find</code> projection, which works on 9.0.8.</p>
+
+  <h2>What this changes for Project 3</h2>
+  <ul class="tight">
+    <li><span class="tag-open">[open]</span> <b>Re-run the 80 tests on 9.0.8.</b> From the repo root (the tests drop and rebuild the <code>crossfade</code> database; the Unit 13 <code>business</code> database is not touched):
+<pre class="cmd">py -m pip install -r project3/tests/requirements.txt
+py -m pytest project3/tests</pre></li>
+    <li><span class="tag-ok">[noted]</span> <b>Skip the <code>docker run ... -p 27017:27017 mongo:8</code> line</b> in <code>project3/tests/README.md</code>. The native service already holds port 27017, so that container couldn't bind to it, and it isn't needed.</li>
+    <li><span class="tag-ok">[noted]</span> <b>Port 27017 is taken by the native service.</b> The companion server design (rule 3) already planned for this: the Docker <code>mongo</code> runs on the compose network with no port on the host, so the two don't collide.</li>
+    <li><span class="tag-ok">[noted]</span> <b>Versions differ.</b> The Docker design uses <code>mongo:8</code>; the native server is 9.0.8. If a result differs between them, check this first.</li>
+  </ul>
+  </div>
+</div>
+</body>
+</html>

@@ -24,7 +24,7 @@ iframe that every page loads into. Routes are hashes: `#<section>/<page>[/<ancho
 | `#p1/<panel>[/<anchor>]` | `project1/panels/<panel>.html` (unchanged) |
 | `#p2/overview`, `#p2/usecases`, `#p2/brief` | `project2/panels/<panel>.html` |
 | `#p2/implementation`, `#p2/single`, `#p2/multiple`, `#p2/routines` | `project2/panels/file.html?f=<id>` |
-| `#p3/overview`, `#p3/aggregate`, `#p3/queries`, `#p3/tests`, `#p3/flair`, `#p3/brief` | `project3/panels/<panel>.html` |
+| `#p3/overview`, `#p3/aggregate`, `#p3/queries`, `#p3/tests`, `#p3/flair`, `#p3/setup`, `#p3/brief` | `project3/panels/<panel>.html` |
 | `#home/p3brief` | `project3/panels/brief.html` |
 | `#design` | `design/panel.html` |
 
