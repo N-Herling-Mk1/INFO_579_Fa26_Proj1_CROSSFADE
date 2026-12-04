@@ -6,92 +6,24 @@
 <title>CROSSBONES · Project layout | CROSSFADE</title>
 <link rel="icon" href="../assets/images/favicon.ico" sizes="any">
 <link rel="stylesheet" href="../assets/splash.css?v=024a3452">
-<style>
-/* CROSSBONES project layout: dark panel on the splash tokens (assets/splash.css). Page-local styles only. */
-:root { --xb: #39ff14; --xb-glow: rgba(57,255,20,.55); --xb-card: rgba(4, 18, 12, .82); --xb-border: rgba(57,255,20,.22);
-        --ok: #39ff14; --warn: #ffb020; --plan: #5f8f9c; }
-.xb { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 0 44px 64px; }
-.xb a { color: var(--xb); text-decoration: none; }
-.xb p, .xb li { font: 300 16px/1.65 var(--exo); color: #d3efd8; max-width: 82ch; }
-.xb b { font-weight: 600; color: #fff; }
-.xb code { font: 13.5px var(--stm); color: #b6ffa6; background: rgba(57,255,20,.07); border: 1px solid rgba(57,255,20,.14); padding: 0 4px; border-radius: 3px; }
-
-.xb-hero { margin: 0 -44px 8px; padding: 36px 44px 28px; border-bottom: 1px solid var(--xb-border);
-  background: radial-gradient(ellipse at 90% 40%, rgba(57,255,20,.10), transparent 60%); }
-.xb-kick { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font: 12px/1 var(--stm); letter-spacing: .3em; text-transform: uppercase; color: var(--xb); }
-.xb-kick::before { content: ""; width: 9px; height: 9px; transform: rotate(45deg); background: var(--xb); box-shadow: 0 0 12px var(--xb); }
-.xb-hero h1 { margin: 0; font: 900 clamp(26px, 3.6vw, 42px)/1.1 var(--orb); letter-spacing: .14em; color: #fff; text-shadow: 0 0 22px var(--xb-glow); }
-.xb-hero .lede { font: 300 17px/1.6 var(--exo); color: #e0f5e3; max-width: 78ch; margin: 14px 0 0; }
-
-.legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 16px 0 0; font: 12.5px var(--stm); color: #9fd3a8; }
-.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font: 11.5px/1.5 var(--stm); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
-.tag.ok   { color: #04140a; background: var(--ok); }
-.tag.warn { color: #1a1000; background: var(--warn); }
-.tag.plan { color: #cfe8ee; background: transparent; border: 1px dashed var(--plan); }
-.tag.hand { color: #1a0a00; background: var(--sp-orange); }
-
-.xb h2 { display: flex; align-items: center; gap: 14px; margin: 42px 0 16px;
-  font: 12.5px/1 var(--stm); letter-spacing: .34em; text-transform: uppercase; color: #8fd99a; }
-.xb h2::before { content: "//"; color: var(--xb); letter-spacing: .1em; }
-.xb h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--xb-border), transparent); }
-
-/* phases */
-.phase { margin: 0 0 18px; }
-.phase-head { display: flex; align-items: baseline; gap: 12px; margin: 0 0 10px; }
-.phase-head .n { font: 700 13px/1 var(--orb); letter-spacing: .2em; color: var(--xb); }
-.phase-head .t { font: 700 15px/1 var(--orb); letter-spacing: .14em; color: #fff; }
-.phase-head .s { font: 13px var(--stm); color: #8fbf99; }
-.steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
-.step { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px; min-width: 0;
-  background: var(--xb-card); border: 1px solid var(--xb-border); border-left: 3px solid var(--xb); border-radius: 9px; }
-.step.planned { border-left-color: var(--plan); background: rgba(4, 14, 18, .6); }
-.step.hand { border-left-color: var(--sp-orange); }
-.step .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.step .file { font: 14px var(--stm); color: #fff; overflow-wrap: anywhere; }
-.step .d { font: 300 14px/1.5 var(--exo); color: #bfe0c5; }
-.step .io { font: 12.5px/1.55 var(--stm); color: #8fd99a; }
-.step .io span { color: #5f9f6a; }
-.step .note { font: 12.5px/1.45 var(--stm); color: #ffcf7a; }
-.loop { margin: 4px 0 0; font: 13px/1.5 var(--stm); color: #8fd99a; }
-
-/* file tree + tables */
-pre.tree { margin: 0; padding: 16px 18px; overflow-x: auto; background: rgba(2, 10, 8, .85); border: 1px solid var(--xb-border); border-radius: 10px;
-  font: 13px/1.6 var(--stm); color: #c9f5d0; }
-pre.tree .c { color: #5f9f6a; }
-pre.tree .k { color: #fff; }
-pre.tree .x { color: #ffcf7a; }
-.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
-table.t { width: 100%; border-collapse: collapse; font: 14px/1.45 var(--exo); color: #d3efd8; }
-table.t th { text-align: left; font: 11.5px var(--stm); letter-spacing: .16em; text-transform: uppercase; color: #8fd99a;
-  padding: 8px 10px; border-bottom: 1px solid var(--xb-border); }
-table.t td { padding: 8px 10px; border-bottom: 1px solid rgba(57,255,20,.08); vertical-align: top; }
-table.t td:first-child { font: 13.5px var(--stm); color: #fff; white-space: nowrap; }
-table.t tr.no td { color: #7f9a86; }
-table.t tr.no td:first-child { color: #9aa; text-decoration: line-through; }
-ol.run { margin: 0; padding-left: 22px; }
-ol.run li { margin: 6px 0; }
-ul.open li { margin: 6px 0; }
-.xb-foot { margin: 46px 0 0; font: 12px/1 var(--stm); letter-spacing: .2em; text-transform: uppercase; color: var(--sp-faint); }
-
-@media (max-width: 900px) { .cols { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 820px) { .xb { padding: 0 18px 40px; } .xb-hero { margin: 0 -18px 8px; padding: 24px 18px 22px; } }
-</style>
+<link rel="stylesheet" href="xb.css?v=1">
 </head>
 <body class="sp-page">
 <div class="xb">
 
   <header class="xb-hero">
-    <p class="xb-kick rise" style="--d:0">CROSSBONES &middot; project layout &middot; Dec 3, 2026</p>
+    <p class="xb-kick rise" style="--d:0">CROSSBONES &middot; project layout &middot; Dec 4, 2026</p>
     <h1 class="rise" style="--d:1">Project layout</h1>
     <p class="lede rise" style="--d:2">Every script, what it reads and writes, how far along it is, and where its files live.
-      The idea and the ground rules are on the <a href="../index.html#crossbones">Overview</a>.
+      The idea and the ground rules are on the <a href="../index.html#crossbones">Overview</a>; milestones and the five workstreams on the <a href="../index.html#crossbones/plan">Plan</a>.
       Everything here runs locally on free sources; nothing in this repository downloads audio from YouTube.</p>
     <div class="legend rise" style="--d:3">
-      <span><span class="tag ok">built</span> code written, checked offline</span>
+      <span><span class="tag ok">built</span> code written, tested offline</span>
       <span><span class="tag warn">untested live</span> its API calls have not run yet</span>
       <span><span class="tag plan">planned</span> designed, not written</span>
       <span><span class="tag hand">manual</span> a person does this step</span>
     </div>
+    <nav class="xb-nav rise" style="--d:4" aria-label="CROSSBONES pages"><a href="../index.html#crossbones">Overview</a><a href="../index.html#crossbones/plan">Plan</a><a href="../index.html#crossbones/layout" aria-current="page">Layout</a><span class="sep"></span><a href="../index.html#crossbones/models">Models</a><a href="../index.html#crossbones/database">Database</a><a href="../index.html#crossbones/rag">RAG</a><a href="../index.html#crossbones/agent">Agent</a><a href="../index.html#crossbones/ui">UI</a></nav>
   </header>
 
   <h2 id="pipeline">Pipeline</h2>
@@ -106,19 +38,15 @@ ul.open li { margin: 6px 0; }
       <div class="step"><div class="top"><span class="file">2a &middot; xb_corpus.py</span><span class="tag warn">untested live</span></div>
         <span class="d">One document per seed artist from MusicBrainz, Wikidata and Wikipedia. Artist identity pinned by one of your song titles. Builds the frontier: linked artists you don't own, ranked by how many of your artists link to them.</span>
         <span class="io"><span>reads</span> library.json<br><span>writes</span> corpus/artists/*.json · index.json · frontier.json · corpus_report.txt</span></div>
-      <div class="step planned"><div class="top"><span class="file">2b &middot; xb_rank.py</span><span class="tag plan">planned</span></div>
-        <span class="d">Ranks candidate artists and tracks: frontier link score plus text similarity (local embeddings over the corpus). Drops anything you already own.</span>
-        <span class="io"><span>reads</span> corpus/ · library.json<br><span>writes</span> picks.json</span></div>
-      <div class="step planned"><div class="top"><span class="file">2c &middot; local LLM (optional)</span><span class="tag plan">planned</span></div>
-        <span class="d">One "why it fits" line per pick, allowed to cite only retrieved corpus documents. Runs on a local model; the paid Claude link stays off.</span>
-        <span class="io"><span>reads</span> picks.json · corpus/<br><span>writes</span> picks.json (+ why)</span></div>
-      <div class="step planned"><div class="top"><span class="file">2d &middot; xb_vet.py</span><span class="tag plan">planned</span></div>
-        <span class="d">Proves each pick exists. Vet 1: MusicBrainz recording search (free, strict). Vet 2: the YouTube search that finds the video anyway, strict artist + title match. Verdict: confirmed / youtube_only / rejected.</span>
-        <span class="io"><span>reads</span> picks.json<br><span>writes</span> candidates.json · vet verdicts in the event log</span></div>
-      <div class="step"><div class="top"><span class="file">1b &middot; xb_search.py</span><span class="tag warn">untested live</span></div>
-        <span class="d">YouTube Data API search: Music category, 1.5&ndash;12 minutes, no live streams; marks songs you own. Today it searches seed artists and descriptors; it becomes the video lookup behind 2d.</span>
-        <span class="io"><span>reads</span> library.json<br><span>writes</span> candidates.json · queries.jsonl · candidates_review.csv</span>
-        <span class="note">Still writes its own queries.jsonl; moves to the shared event log with 2d.</span></div>
+      <div class="step"><div class="top"><span class="file">2b &middot; xb_rag.py</span><span class="tag ok">built</span></div>
+        <span class="d">Retrieval index over the corpus: one facts passage per artist plus Wikipedia windows, each keeping its source URLs. Local embeddings (sentence-transformers), TF-IDF fallback.</span>
+        <span class="io"><span>reads</span> corpus/artists<br><span>writes</span> rag/ (chunks, vectors, meta)</span></div>
+      <div class="step"><div class="top"><span class="file">2c &middot; vet_track (xb_tools)</span><span class="tag warn">untested live</span></div>
+        <span class="d">Proves a song exists. Check 1: MusicBrainz recording search, strict artist + title match. Check 2, only with a YouTube key: strict match on a YouTube search. Verdict: confirmed / youtube_only / rejected.</span>
+        <span class="io"><span>reads</span> artist, title<br><span>writes</span> vet.json · verdicts in the event log</span></div>
+      <div class="step"><div class="top"><span class="file">1b &middot; xb_search.py</span><span class="tag plan">optional</span></div>
+        <span class="d">Broad YouTube candidate search from seed artists and descriptors. Needs a free YouTube key; the rest of the pipeline runs without one.</span>
+        <span class="io"><span>reads</span> library.json<br><span>writes</span> candidates.json · queries.jsonl · candidates_review.csv</span></div>
     </div>
   </div>
 
@@ -126,8 +54,8 @@ ul.open li { margin: 6px 0; }
     <div class="phase-head"><span class="n">02</span><span class="t">ACQUIRE</span><span class="s">outside this repository</span></div>
     <div class="steps">
       <div class="step hand"><div class="top"><span class="file">hand-off</span><span class="tag hand">manual</span></div>
-        <span class="d">You read candidates_review.csv and choose. Audio reaches <code>inbox/</code> by a separate step outside the repo. Licensed sources (Jamendo, Deezer previews) could be fetched automatically later.</span>
-        <span class="io"><span>reads</span> candidates_review.csv<br><span>writes</span> inbox/*.wav</span></div>
+        <span class="d">You review the vetted picks (<code>py xb_agent.py --list</code>), rate them, and choose. Audio reaches <code>inbox/</code> by a separate step outside the repo. Licensed sources (Jamendo, Deezer previews) could be fetched automatically later.</span>
+        <span class="io"><span>reads</span> picks.json<br><span>writes</span> inbox/*.wav</span></div>
     </div>
   </div>
 
@@ -135,44 +63,89 @@ ul.open li { margin: 6px 0; }
     <div class="phase-head"><span class="n">03</span><span class="t">EXAMINE</span><span class="s">the genre models</span></div>
     <div class="steps">
       <div class="step planned"><div class="top"><span class="file">3 &middot; xb_examine.py</span><span class="tag plan">planned</span></div>
-        <span class="d">A 30-second window of each inbox file through the five BEARDOWN / FORGE genre bundles: probabilities, uncertainty, model disagreement, embeddings.</span>
-        <span class="io"><span>reads</span> inbox/ · genre bundles<br><span>writes</span> tracks (Project 3 document shape)</span></div>
+        <span class="d">30-second windows of each song through the five BEARDOWN / FORGE genre bundles: probabilities, uncertainty, model disagreement, embeddings. Runs only after three trust checks pass. <a href="../index.html#crossbones/models">Models</a>.</span>
+        <span class="io"><span>reads</span> library · inbox/ · genre bundles<br><span>writes</span> MongoDB tracks · embeddings · windows</span></div>
     </div>
   </div>
 
   <div class="phase">
-    <div class="phase-head"><span class="n">04</span><span class="t">RECOMMEND</span><span class="s">rank against a target</span></div>
+    <div class="phase-head"><span class="n">04</span><span class="t">RECOMMEND</span><span class="s">stations, taste, votes</span></div>
     <div class="steps">
-      <div class="step planned"><div class="top"><span class="file">4 &middot; xb_recommend.py</span><span class="tag plan">planned</span></div>
-        <span class="d">Station (a genre blend plus an ambiguity range) or "more like this" in one model's embedding space. Where text similarity and audio similarity disagree is the interesting part.</span>
-        <span class="io"><span>reads</span> tracks · picks.json<br><span>writes</span> ranked lists</span></div>
+      <div class="step planned"><div class="top"><span class="file">4 &middot; xb_taste.py</span><span class="tag plan">planned</span></div>
+        <span class="d">Stations from clusters of your library; a starting score from the library; a per-station preference model updated by your votes; Thompson sampling picks what to play. <a href="../index.html#crossbones/models">Models</a>.</span>
+        <span class="io"><span>reads</span> tracks · embeddings · votes<br><span>writes</span> stations · profile · queues</span></div>
+      <div class="step planned"><div class="top"><span class="file">5 &middot; local site</span><span class="tag plan">planned</span></div>
+        <span class="d">Flask + MongoDB on 127.0.0.1: player and voting, picks, library map, stations, agent. <a href="../index.html#crossbones/ui">UI</a>.</span>
+        <span class="io"><span>reads</span> all collections<br><span>writes</span> votes · sessions</span></div>
     </div>
   </div>
-  <p class="loop">&#8634; The most between-genre results feed their artists and tags back into 01 as new seeds.</p>
+  <p class="loop">&#8634; Votes and the most between-genre results feed back into 01 as new seeds.</p>
+
+  <h2 id="agent">Agent layer</h2>
+  <p>One set of tools, <code>xb_tools.py</code>, driven two ways. Both use the same log, budget and guardrails.</p>
+  <div class="steps">
+    <div class="step"><div class="top"><span class="file">xb_agent.py &middot; local agent</span><span class="tag ok">built</span></div>
+      <span class="d">A local Ollama model (default <code>qwen3:8b</code>) plans, calls the tools, and records vetted picks. Free and offline. Session transcripts saved.</span>
+      <span class="io"><span>run</span> py xb_agent.py "&lt;request&gt;" · --list · --rate &lt;id&gt; 1|0|-1</span></div>
+    <div class="step"><div class="top"><span class="file">xb_mcp.py &middot; MCP server</span><span class="tag ok">built</span></div>
+      <span class="d">Serves the same tools over MCP, so Claude Desktop (or any MCP client) can drive CROSSBONES. Works with the mcp package 1.x and 2.x.</span>
+      <span class="io"><span>run</span> py xb_mcp.py --list · Claude Desktop config: see tools/README.md</span></div>
+  </div>
+  <table class="t" style="margin-top:16px">
+    <thead><tr><th>Tool</th><th>What it does</th><th>Live API calls</th></tr></thead>
+    <tbody>
+      <tr><td>library_profile</td><td>counts, the artists you own most, style descriptors</td><td>none</td></tr>
+      <tr><td>library_search</td><td>tracks in your library by artist or title text</td><td>none</td></tr>
+      <tr><td>corpus_search</td><td>RAG retrieval by meaning; passages with source URLs; can exclude artists you own</td><td>none</td></tr>
+      <tr><td>artist_doc</td><td>one artist's genres, influences, related artists, summary, sources</td><td>none</td></tr>
+      <tr><td>frontier</td><td>linked artists you don't own, ranked by links and your ratings</td><td>none</td></tr>
+      <tr><td>fetch_artist</td><td>adds a new artist to the corpus and the index</td><td>MusicBrainz, Wikidata, Wikipedia</td></tr>
+      <tr><td>artist_singles</td><td>an artist's released singles: real titles to consider</td><td>MusicBrainz</td></tr>
+      <tr><td>vet_track</td><td>proves a song exists (2c)</td><td>MusicBrainz (+ YouTube if a key is set)</td></tr>
+      <tr><td>add_pick</td><td>records a pick with its reason and sources; refuses owned or rejected songs</td><td>via vet_track</td></tr>
+      <tr><td>list_picks</td><td>recorded picks by status</td><td>none</td></tr>
+      <tr><td>record_feedback</td><td>your rating: liked artists rise, artists disliked twice drop out</td><td>none</td></tr>
+    </tbody>
+  </table>
+  <ul class="open">
+    <li><b>Guardrails are in the tools, not the prompt:</b> there is no download tool; <code>add_pick</code> refuses songs you own and songs <code>vet_track</code> rejects; live calls stop at <code>XB_MAX_CALLS</code> per session (default 60) and YouTube checks at <code>XB_MAX_YT</code> (default 10).</li>
+    <li><b>Grounding:</b> the agent may only use song titles that came from a tool result, and each pick carries the corpus URLs its reason rests on.</li>
+    <li><b>The test that matters:</b> compare agent picks against the plain frontier ranking on your own ratings, and count how many invented songs <code>vet_track</code> catches. If the agent doesn't beat the plain ranking, it isn't earning its place.</li>
+  </ul>
 
   <h2 id="files">Files</h2>
   <div class="cols">
-<pre class="tree"><span class="c"># proposed home for the scripts in this repo</span>
+<pre class="tree"><span class="c"># in this repo</span>
 <span class="k">crossbones/</span>
   panel.html            <span class="c"># Overview</span>
+  plan.html             <span class="c"># milestones, workstreams</span>
   layout.html           <span class="c"># this page</span>
-  <span class="k">tools/</span>                <span class="c"># proposed</span>
-    README.md
-    .env.example          <span class="c"># XB_CONTACT, YT_API_KEY</span>
-    xb_common.py          <span class="c"># log, cache, polite HTTP</span>
+  models · database · rag · agent · ui .html
+  xb.css                <span class="c"># shared page styles</span>
+  <span class="k">docs/</span>CROSSBONES_PLAN.md  <span class="c"># plan, plain text</span>
+  <span class="k">tools/</span>
+    README.md · requirements.txt
+    .env.example          <span class="c"># settings template</span>
+    xb_common.py          <span class="c"># log, cache, budget, polite HTTP</span>
     xb_library.py         <span class="c"># 1a</span>
-    xb_search.py          <span class="c"># 1b</span>
     xb_corpus.py          <span class="c"># 2a</span>
-    <span class="x">.env</span>                  <span class="c"># your keys: gitignored, never committed</span></pre>
-<pre class="tree"><span class="c"># local only: gitignored (your library, caches, keys)</span>
+    xb_rag.py             <span class="c"># 2b</span>
+    xb_tools.py           <span class="c"># 11 tools incl. 2c vet</span>
+    xb_agent.py           <span class="c"># local agent</span>
+    xb_mcp.py             <span class="c"># MCP server</span>
+    xb_search.py          <span class="c"># 1b, optional</span>
+    <span class="x">.env</span>                  <span class="c"># your settings: gitignored</span></pre>
+<pre class="tree"><span class="c"># tools/crossbones_data: gitignored</span>
 <span class="k">crossbones_data/</span>
   library.json · library_report.txt
   library_overrides.json   <span class="c"># your hand fixes</span>
   <span class="k">corpus/</span>
     artists/&lt;mbid&gt;.json
     index.json · frontier.json · corpus_report.txt
-  candidates.json · candidates_review.csv
-  queries.jsonl            <span class="c"># 1b, until it joins the log</span>
+  <span class="k">rag/</span>chunks · vectors · meta
+  picks.json · vet.json · feedback.jsonl
+  <span class="k">agent/</span>&lt;run&gt;.json          <span class="c"># session transcripts</span>
+  candidates.json · queries.jsonl   <span class="c"># 1b (optional)</span>
   <span class="k">log/</span>events.jsonl         <span class="c"># append-only memory</span>
   <span class="k">cache/</span>&lt;source&gt;/          <span class="c"># every API response</span>
 <span class="k">inbox/</span>                     <span class="c"># 02: audio to examine</span></pre>
@@ -182,8 +155,9 @@ ul.open li { margin: 6px 0; }
   <ul class="open">
     <li><b><code>log/events.jsonl</code> is append-only.</b> One line per API call (source, status, time, attempt) and per decision (which MusicBrainz artist was matched, by which method, the score, the alternatives), each with a run id. Nothing is rewritten.</li>
     <li><b><code>cache/</code> keeps every API response,</b> so a re-run costs no calls and the corpus can be rebuilt offline.</li>
+    <li><b>Agent memory:</b> picks, vet verdicts and your ratings persist across sessions (<code>picks.json</code>, <code>vet.json</code>, <code>feedback.jsonl</code>); ratings change what <code>frontier</code> returns next time.</li>
     <li><b>Hand fixes stay yours:</b> <code>library_overrides.json</code> is applied last on every library run.</li>
-    <li><b>Later:</b> each file imports into MongoDB with one <code>mongoimport</code> per collection, the same tooling as Project 3.</li>
+    <li><b>Next (M2):</b> these files import into the MongoDB <code>crossbones</code> database through <code>xb_db.py</code>; the log stays the source of record. <a href="../index.html#crossbones/database">Database</a>.</li>
   </ul>
 
   <h2 id="sources">Sources and cost</h2>
@@ -193,10 +167,13 @@ ul.open li { margin: 6px 0; }
       <tr><td>MusicBrainz</td><td>artist identity, relations, genres; vet 1</td><td>Free for non-commercial use, no key; 1 request/s with a contact in the User-Agent</td></tr>
       <tr><td>Wikidata</td><td>genres, influenced by, label, country</td><td>Free, no key</td></tr>
       <tr><td>Wikipedia</td><td>article summaries for retrieval</td><td>Free, no key; text is CC BY-SA</td></tr>
-      <tr><td>YouTube Data API</td><td>video lookup; vet 2</td><td>Free key; about 100 searches/day, resets midnight Pacific</td></tr>
+      <tr><td>YouTube Data API</td><td>optional: vet check 2, 1b search</td><td>Free key; about 100 searches/day, resets midnight Pacific</td></tr>
       <tr><td>Last.fm</td><td>similar artists and tracks (optional)</td><td>Free key; non-commercial use only</td></tr>
-      <tr><td>Local embeddings, local LLM</td><td>2b ranking, 2c "why" lines</td><td>Free; runs on your machine</td></tr>
-      <tr class="no"><td>Claude API</td><td>was an option for 2c</td><td>Paid per token: off</td></tr>
+      <tr><td>sentence-transformers</td><td>2b embeddings</td><td>Free; runs on your machine (TF-IDF fallback without it)</td></tr>
+      <tr><td>Ollama + a local model</td><td>local agent</td><td>Free; runs on your machine</td></tr>
+      <tr><td>mcp (Python package)</td><td>MCP server</td><td>Free, open source</td></tr>
+      <tr><td>Claude Desktop</td><td>optional MCP client</td><td>Your existing Claude plan; no per-token API billing</td></tr>
+      <tr class="no"><td>Claude API</td><td>was an option for the agent</td><td>Paid per token: not used</td></tr>
       <tr class="no"><td>Brave Search API</td><td>web search</td><td>Paid: dropped</td></tr>
       <tr class="no"><td>ddgs (DuckDuckGo library)</td><td>web search</td><td>Unofficial page reading, not an API: dropped</td></tr>
       <tr class="no"><td>Google Custom Search, Bing</td><td>web search</td><td>Closed to new users / retired</td></tr>
@@ -205,17 +182,15 @@ ul.open li { margin: 6px 0; }
 
   <h2 id="run">Run order</h2>
   <ol class="run">
+    <li><code>cd crossbones\tools</code> &middot; <code>py -m pip install -r requirements.txt</code> &middot; copy <code>.env.example</code> to <code>.env</code> and set <code>XB_CONTACT</code>.</li>
     <li><code>py xb_library.py "&lt;music folder&gt;"</code> &mdash; then read the NEEDS A LOOK section of library_report.txt.</li>
     <li><code>py xb_corpus.py --limit 25</code> &mdash; the first live test; then <code>py xb_corpus.py</code> for the rest (about 3 s per artist).</li>
-    <li><code>py xb_search.py --plan</code> &mdash; costs nothing; then <code>py xb_search.py</code> to spend 20 searches.</li>
+    <li><code>py xb_rag.py build</code> &mdash; then try <code>py xb_rag.py query "dark swampy country"</code>.</li>
+    <li>Agent: <code>ollama pull qwen3:8b</code>, then <code>py xb_agent.py "&lt;request&gt;"</code>; rate picks with <code>--rate</code>. Or connect <code>xb_mcp.py</code> to Claude Desktop.</li>
   </ol>
 
   <h2 id="open">Open decisions</h2>
-  <ul class="open">
-    <li>Where the scripts live: <code>crossbones/tools/</code> in this repo (proposed above), or a separate CROSSBONES repo.</li>
-    <li>Last.fm similar lists in 2b, or MusicBrainz and Wikidata links only.</li>
-    <li>First meaning of "recommend" in 04: station, or more like this.</li>
-  </ul>
+  <p>Kept on the <a href="../index.html#crossbones/plan">Plan</a>.</p>
 
   <p class="xb-foot">CROSSBONES &middot; project layout &middot; Nathan &ldquo;Steve_&rdquo; Herling</p>
 </div>

@@ -171,8 +171,14 @@
       ["", [["overview", "Provenance", "history/panel.html"]]]] },
     /* CROSSBONES: side project, not graded. No tab in ORDER; the skull button in the top bar is its only door. */
     crossbones: { label: "CROSSBONES", short: "XB", sub: "Side project", ctx: "CROSSBONES · genre crawler", groups: [
-      ["", [["overview", "Overview", "crossbones/panel.html", null, "the idea · ground rules"],
-            ["layout", "Project layout", "crossbones/layout.html", null, "pipeline · files · status"]]]] }
+      ["Project", [["overview", "Overview", "crossbones/panel.html", null, "the idea · ground rules"],
+                   ["plan", "Plan", "crossbones/plan.html", null, "milestones · workstreams"],
+                   ["layout", "Project layout", "crossbones/layout.html", null, "pipeline · files · status"]]],
+      ["Workstreams", [["models", "Models", "crossbones/models.html", null, "WS-1 · scoring · taste"],
+                       ["database", "Database", "crossbones/database.html", null, "WS-2 · MongoDB"],
+                       ["rag", "RAG", "crossbones/rag.html", null, "WS-3 · corpus · retrieval"],
+                       ["agent", "Agent", "crossbones/agent.html", null, "WS-4 · tools · memory"],
+                       ["ui", "UI", "crossbones/ui.html", null, "WS-5 · local site"]]]] }
   };
   var ORDER = ["home", "p1", "p2", "p3", "design", "history"];
   var FOLDER = { project1: "p1", project2: "p2", project3: "p3", design: "design", history: "history", crossbones: "crossbones" };
@@ -182,7 +188,9 @@
   var sideNav = document.getElementById("side-nav");
   var stage = document.getElementById("stage"), veil = document.getElementById("veil"), led = document.getElementById("sh-led");
   var ctxEl = document.getElementById("tb-ctx"), hubEl = document.getElementById("side-hub");
-  var DARK = { "home/overview.html": 1, "history/panel.html": 1, "crossbones/panel.html": 1, "crossbones/layout.html": 1 };                   // panels drawn dark; the rest are light reading surfaces
+  var DARK = { "home/overview.html": 1, "history/panel.html": 1, "crossbones/panel.html": 1, "crossbones/layout.html": 1,
+               "crossbones/plan.html": 1, "crossbones/models.html": 1, "crossbones/database.html": 1, "crossbones/rag.html": 1,
+               "crossbones/agent.html": 1, "crossbones/ui.html": 1 };                   // panels drawn dark; the rest are light reading surfaces
   var cur = { sec: null, page: null }, veilTimer = null;
   /* the panel is loaded with location.replace, not by setting the iframe's src: a src change adds an entry to the
      browser's history, so the browser's back button would step the panel instead of the page route. */

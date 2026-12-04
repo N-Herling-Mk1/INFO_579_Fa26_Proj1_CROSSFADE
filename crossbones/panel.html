@@ -67,18 +67,19 @@
       <p class="sub rise" style="--d:2">The back door to CROSSFADE</p>
       <p class="lede rise" style="--d:3">A crawler that finds songs by text search, scores them with the BEARDOWN / FORGE genre models,
         and recommends the ones that sit <b>between</b> genres. The search then steers itself toward whatever the models find hardest to place.</p>
-      <p class="xb-status rise" style="--d:4"><b>Early build (Dec 3, 2026).</b> The library catalogue, YouTube search and corpus scripts are
-        written but have not yet run against the live APIs; the rest is planned. Scripts, files and status per piece:
-        <a href="../index.html#crossbones/layout">Project layout</a>.</p>
+      <p class="xb-status rise" style="--d:4"><b>Early build (Dec 4, 2026).</b> The library catalogue, corpus, retrieval index, the
+        agent's 11 tools, a local agent and an MCP server are written and tested offline; none has yet run against the live
+        APIs. Scoring, the taste model, the database and the local site are planned. Milestones and the five workstreams:
+        <a href="../index.html#crossbones/plan">Plan</a>. Scripts and files: <a href="../index.html#crossbones/layout">Project layout</a>.</p>
     </div>
     <img class="xb-flag rise" style="--d:2" src="../assets/images/crossbones_flag.jpg" alt="CROSSBONES flag: a pixel skull in sunglasses over two crossed bones ending in hooks, outlined in neon green" width="960" height="640">
   </header>
 
   <h2 id="pipeline">The pipeline</h2>
   <div class="xb-pipe">
-    <div class="xb-step"><span class="n">01 &middot; Crawl</span><span class="t">Text search</span>
-      <span class="d">Generated searches (the 45 pairs of the 10 GTZAN genres, plus bridge words like &ldquo;fusion&rdquo; and &ldquo;crossover&rdquo;) go to the YouTube Data API, with Jamendo to follow. Search results and metadata only, no audio.</span>
-      <span class="o">&rarr; <code>candidates</code></span></div>
+    <div class="xb-step"><span class="n">01 &middot; Find</span><span class="t">From your library out</span>
+      <span class="d">Your own library seeds the search: artist data from MusicBrainz, Wikidata and Wikipedia, linked artists you don't own, and a retrieval index an agent searches. Every suggested song is checked for existence before it's kept. Metadata only, no audio.</span>
+      <span class="o">&rarr; vetted <code>picks</code></span></div>
     <div class="xb-step hand"><span class="n">02 &middot; Acquire</span><span class="t">Hand-off</span>
       <span class="d">Candidates are reviewed by hand; the chosen ones get audio into <code>inbox/</code> by a separate step. Licensed sources (Jamendo, Deezer 30-second previews) can be fetched automatically.</span>
       <span class="o">&rarr; <code>inbox/</code></span></div>
@@ -86,8 +87,8 @@
       <span class="d">A 30-second window of each file goes through all five genre models: genre probabilities, uncertainty, how far the models disagree, and each model's embedding.</span>
       <span class="o">&rarr; <code>tracks</code> (Project 3 shape)</span></div>
     <div class="xb-step"><span class="n">04 &middot; Recommend</span><span class="t">Rank</span>
-      <span class="d">Scored tracks ranked against a target: a station (a genre blend plus an ambiguity range, as in CROSSFADE) or &ldquo;more like this&rdquo; in one model's embedding space.</span>
-      <span class="o">&rarr; ranked list</span></div>
+      <span class="d">Stations come from clusters of your library. A taste model per station, started from your library and updated by your votes, decides what plays next.</span>
+      <span class="o">&rarr; stations &middot; votes</span></div>
   </div>
   <p class="loop">&#8634; The most between-genre results feed their tags, artists and similar tracks back into step 01 as new searches.</p>
 
@@ -104,14 +105,11 @@
   <ul class="xb-open">
     <li><b>Domain shift.</b> The models learned from GTZAN, which is old, low-fidelity 30-second clips; modern masters will score differently. Jamendo's own tags can serve as rough labels for a sanity check.</li>
     <li><b>Uncertainty won't flag unfamiliar audio.</b> The models' uncertainty stayed nearly constant across configurations in the sweeps, so it can't be trusted to warn when a track is unlike the training data.</li>
-    <li><b>Genre only, for now.</b> There is no &ldquo;what you like&rdquo; input yet; preferences and annotation are a later piece.</li>
+    <li><b>Ten genres don't describe your taste.</b> Most songs you like score weakly on every genre, so the weights are learned from your library and your votes rather than set by hand.</li>
   </ul>
 
   <h2 id="open">Open decisions</h2>
-  <ul class="xb-open">
-    <li>First meaning of &ldquo;recommend&rdquo;: <b>station</b> (closest to a target genre blend) or <b>more like this</b> (nearest neighbours in embedding space).</li>
-    <li>First licensed audio sources: Jamendo, Deezer previews, or both.</li>
-  </ul>
+  <p>Kept on the <a href="../index.html#crossbones/plan">Plan</a>.</p>
 
   <p class="xb-foot">CROSSBONES &middot; a CROSSFADE side project &middot; Nathan &ldquo;Steve_&rdquo; Herling</p>
 </div>

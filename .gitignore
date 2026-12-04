@@ -12,3 +12,7 @@ __pycache__/
 # OS
 .DS_Store
 Thumbs.db
+
+# CROSSBONES: local keys and data, never committed
+.env
+crossbones_data/
