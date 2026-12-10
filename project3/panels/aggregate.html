@@ -33,6 +33,13 @@
   .step { font: 600 12px var(--mono); color: var(--cyan); letter-spacing: .04em; text-transform: uppercase; margin: 22px 0 -6px; }
   blockquote.motiv { margin: 12px 0; padding: 14px 18px; border-left: 3px solid var(--cyan); background: #f8fbfd; max-width: 80ch; line-height: 1.6; }
   .log td:first-child { white-space: nowrap; font: 13px var(--mono); }
+  .defn { border: 1px solid var(--rule); border-radius: 6px; padding: 12px 18px; margin: 16px 0; max-width: 80ch; background: #fbfcfd; }
+  .defn h2 { border-top: 0; padding-top: 0; margin: 0 0 6px; font-size: 18px; }
+  .defn p { margin: 6px 0; }
+  .defn ul { margin: 6px 0; padding-left: 18px; }
+  .defn .src { font: 12px var(--mono); color: var(--ink-2); }
+  h2.top-h { font-size: 22px; margin: 26px 0 8px; }
+  h2.part { border-top: 2px solid var(--cyan); padding-top: 14px; margin-top: 30px; }
   .prose { max-width: 1240px; }
   .prose table { width: 100%; font-size: 14px; }
   .prose td p, .prose td li { max-width: none; }
@@ -43,9 +50,28 @@
 <div class="panel wide">
   <h1>Aggregate boundary</h1>
   <p class="group-line">Project 3 &middot; Task 1 &middot; decided Nov 10, 2026 &middot; built into <code>collection.json</code> Nov 22, 2026</p>
-  <p class="lede">This page records the Task 1 decision: what we chose, how we chose it, what stays outside the aggregate, the example document, and the paragraph that becomes <code>collection.pdf</code>.</p>
+  <p class="lede">The top of this page is our aggregate boundary: what an aggregate boundary is, the boundary we drew, and the paragraph that motivates it in <code>collection.pdf</code>. The rest of the page is the decision process behind it.</p>
 
+  <div class="defn" id="definition">
+    <h2>What an aggregate boundary is</h2>
+    <p>An <b>aggregate</b> is a group of related data that the database stores, reads and writes as one unit; in MongoDB, one document. The <b>aggregate boundary</b> is the line that decides which tables go inside that unit and which stay outside.</p>
+    <ul>
+      <li>&ldquo;An aggregate is a collection of related objects treated as a unit.&rdquo; <span class="src">Unit 11, NoSQL Overview, p5</span></li>
+      <li>&ldquo;An aggregate boundary defines how we group related entities.&rdquo; There is no universal way to draw it: it depends on how the data will be accessed and manipulated. <span class="src">Unit 11, NoSQL Overview, p8</span></li>
+      <li>The same data can carry different boundaries: students with their courses, or courses with their students. <span class="src">Unit 11, NoSQL Overview, p9</span></li>
+      <li>Aggregates are designed by embedding related data; embedded models are denormalized. <span class="src">Unit 11, MongoDB: Data Modeling, p9</span></li>
+    </ul>
+    <p>Everything inside the boundary is embedded, so it is read in one operation and written atomically (Unit 12, Document Databases, p37). The SQL joins inside the boundary become nesting, which is why the brief keeps primary keys and discards foreign keys.</p>
+  </div>
+
+  <h2 class="top-h" id="ours">Our aggregate boundary</h2>
   <div class="callout"><p><strong>Decision: one document per track.</strong> Six Project 1 tables, joined by foreign keys, are denormalized into one <code>tracks</code> collection: <code>track</code> (the root), <code>artist</code>, <code>track_score</code>, <code>scoring_model</code>, <code>genre_probability</code> and <code>genre</code>. <code>play</code> and the listener-side tables (<code>listener</code>, <code>station</code>, <code>station_blend</code>) stay outside.</p></div>
+  <blockquote class="motiv">CROSSFADE places independent recordings between genres: each upload is scored by several BEARDOWN model versions, and each score is a ten-genre probability distribution with its entropy and divergence. We drew the aggregate boundary around the track, because that is the unit the business writes and reads as a whole. The ingest service writes a recording once, together with every model's score and that score's genre probabilities (track &rarr; track_score &rarr; genre_probability), and the two services that earn revenue read it back the same way: station matching takes one recording and its score under the station's model to test the blend and ambiguity window, and the artist product shows a recording with its artist and every model's verdict. Embedding those rows removes the three-table join from every station refill. The artist, scoring_model and genre rows are copied into each document; they are small reference rows that change rarely, so the duplication is cheap, and it lets payout runs filter by the artist's country and verification without a lookup. The aggregate stays bounded (a handful of scores per track, exactly ten probabilities per score). play is left out because it grows with every listen, which would make the document an unbounded array; listeners, stations and blends form a separate, listener-centred aggregate.</blockquote>
+  <p class="note">This is the motivation paragraph of <code>deliverables/collection.pdf</code> (Task 1); it appears again in <a href="#motivation">&sect;6</a> with each claim traced to the step that argues it.</p>
+  <div class="toolbar">
+    <a class="btn" href="../deliverables/collection.pdf" target="_blank" rel="noopener">Open collection.pdf</a>
+    <a class="btn" href="../design/example_document_4818.json" download>Download the stub document (track 4818)</a>
+  </div>
 
   <div class="stats">
     <div><b>6</b><span>tables in the boundary (brief: &ge; 3)</span></div>
@@ -55,6 +81,8 @@
   </div>
 
   <nav class="toc">
+    <a href="#definition">Definition</a>
+    <a href="#ours">Our boundary</a>
     <a href="#process">1&nbsp;How we got there</a>
     <a href="#boundary">2&nbsp;The boundary</a>
     <a href="#outside">3&nbsp;What stays outside</a>
@@ -63,6 +91,9 @@
     <a href="#motivation">6&nbsp;Motivation (collection.pdf)</a>
     <a href="#log">7&nbsp;Decision log</a>
   </nav>
+
+  <h2 class="top-h part" id="process-part">The decision process</h2>
+  <p class="note">How we arrived at the boundary above, checked against the course slides and the brief.</p>
 
   <div class="prose">
   <h2 id="process">1. How we got there</h2>
