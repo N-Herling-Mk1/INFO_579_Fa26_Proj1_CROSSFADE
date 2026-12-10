@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task map</title>
+<link rel="icon" href="../../assets/images/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/favicon-32.png">
+<link rel="stylesheet" href="../../assets/site.css?v=3f1e8bb3">
+<style>
+  table.tmap { border-collapse: collapse; width: 100%; font-size: 14px; margin: 10px 0 6px; }
+  table.tmap th { font: 600 12px var(--body); color: var(--ink-2); background: #f3f7fa; text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: bottom; }
+  table.tmap td { padding: 10px; border-bottom: 1px solid var(--rule); vertical-align: top; line-height: 1.5; }
+  table.tmap td.t { font: 700 22px var(--mono); color: var(--cyan); width: 1%; white-space: nowrap; text-align: center; }
+  table.tmap td.f { width: 15%; }
+  table.tmap td.f code { white-space: nowrap; }
+  table.tmap ul { margin: 0; padding-left: 16px; }
+  table.tmap li { margin: 0 0 4px; }
+  table.tmap li:last-child { margin: 0; }
+  .src { font: 11.5px var(--mono); color: var(--ink-2); }
+  .tag { display: inline-block; font: 11px var(--mono); padding: 0 5px; border-radius: 3px; border: 1px solid; margin-right: 4px; }
+  .tag.have { color: #2e8b57; border-color: #9fd3b5; background: #eef8f2; }
+  .tag.memo { color: #a46a0c; border-color: #efd7a8; background: var(--amber-wash); }
+  .tag.gap { color: #b0306a; border-color: #f0b9d2; background: #fdf0f6; }
+  .wtable { border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+  .wtable th, .wtable td { padding: 6px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  .wtable th { font: 600 12px var(--body); color: var(--ink-2); background: #f3f7fa; }
+</style>
+</head>
+<body>
+<div class="panel wide">
+  <h1>Task map</h1>
+  <p class="group-line">Project 3 &middot; the four graded tasks against the course &middot; Dec 10, 2026</p>
+  <p class="lede">The brief has four tasks, worth 25% each. For each one, this page lists the lecture slides and the homework it draws on.</p>
+
+  <p>
+    <span class="tag have">on file</span> file is in the repo &nbsp;
+    <span class="tag memo">from our sessions</span> file is not in the repo; the entry comes from our own work sessions on that homework &nbsp;
+    <span class="tag gap">missing</span> not in the repo, not available
+  </p>
+
+  <table class="tmap">
+    <thead><tr><th>Task</th><th>Deliverable</th><th>Lecture (slide pages)</th><th>Homework</th><th>Carried over from the SQL units</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="t">1</td>
+        <td class="f"><code>collection.json</code><br><code>collection.pdf</code><div class="src">aggregate boundary over &ge;&nbsp;3 related tables; &ge;&nbsp;5 documents; all fields and PKs kept, FKs dropped; one paragraph of motivation</div></td>
+        <td><ul>
+          <li><span class="tag have">on file</span> <b>Unit 11, NoSQL Overview</b>: aggregates (p5), aggregate boundaries &ldquo;depend on how we will access and manipulate the data&rdquo; (p8&ndash;9), data accessed together and fewer joins (p10)</li>
+          <li><span class="tag have">on file</span> <b>Unit 11, MongoDB Data Modeling</b>: the four-step schema design process (p5), embedded data (p8&ndash;10), when to use references instead (p11), <code>_id</code> and custom identifiers (p13&ndash;14), anti-patterns such as unbounded arrays (p28), denormalization (p30), worked examples (p32&ndash;53)</li>
+          <li><span class="tag have">on file</span> <b>Unit 12, Document Databases</b>: documents, BSON, collections (p2&ndash;6); writes are atomic per document (p37)</li>
+        </ul></td>
+        <td><ul>
+          <li><span class="tag memo">from our sessions</span> <b>Unit 11</b>: turn the 3NF <code>business.xlsx</code> tables (employee, department, equipment, employee_equipment) into one JSON document per employee. This is the same procedure at a smaller scale: choose the root from the workload, embed the N:1 table as an object, and turn the junction table into an array.</li>
+        </ul></td>
+        <td>Unit 3 Normalization: denormalization as the reverse of normalization (p49). Units 2&ndash;4: the Project 1 schema, whose foreign keys define which tables are &ldquo;related&rdquo;.</td>
+      </tr>
+      <tr>
+        <td class="t">2</td>
+        <td class="f"><code>collection_creation.js</code><div class="src">the statements that create the collection, in one script</div></td>
+        <td><ul>
+          <li><span class="tag have">on file</span> <b>Unit 12</b>: MongoDB and MQL (p34, p47)</li>
+          <li><span class="tag have">on file</span> <b>Unit 11, MongoDB Data Modeling</b>: step 4 &ldquo;create indexes&rdquo; (p5, p29); the &ldquo;unnecessary indexes&rdquo; anti-pattern (p28)</li>
+          <li><span class="tag gap">missing</span> MongoDB CRUD and index slides for Units 12 and 15</li>
+        </ul></td>
+        <td><ul>
+          <li><span class="tag memo">from our sessions</span> <b>Unit 12</b>: MongoDB CRUD, 10 exercises. The feedback was that <code>hire_date</code> had been stored as a string instead of a Date. That is why <code>collection_creation.js</code> stores every Project 1 DATE/DATETIME as a BSON Date.</li>
+          <li><span class="tag have">on file</span> <b>Unit 15</b>: MongoDB indexes, 10 <code>createIndex</code> exercises (partial, compound, text, wildcard, sparse, unique). This matches the three indexes at the end of the script: <code>uq_audio_checksum</code> (unique), <code>ix_score_model_entropy</code> (compound, multikey over <code>scores[]</code>) and <code>ix_artist_id</code>.</li>
+        </ul></td>
+        <td>Unit 5 DDL/DML: <code>createCollection</code> with a <code>$jsonSchema</code> validator plays the role of <code>CREATE TABLE</code> with NOT NULL, ENUM and CHECK; <code>insertMany</code> plays the role of <code>INSERT</code>; the unique index plays the role of the <code>UNIQUE</code> constraint.</td>
+      </tr>
+      <tr>
+        <td class="t">3</td>
+        <td class="f"><code>find_queries.js</code><div class="src">5&ndash;7 <code>find</code> queries, each with a filter and a projection; (a) <code>$regex</code> (b) <code>$elemMatch</code> (c) embedded documents (d) positional <code>$</code> (e) <code>$nor</code></div></td>
+        <td><ul>
+          <li><span class="tag have">on file</span> <b>Unit 12</b>: MQL with a <code>find</code> example (p47)</li>
+          <li><span class="tag gap">missing</span> MongoDB query slides for Unit 13. The Unit 13 deck in the zip covers key-value databases.</li>
+        </ul></td>
+        <td><ul>
+          <li><span class="tag memo">from our sessions</span> <b>Unit 13</b>: 10 <code>find</code> queries on <code>business.employee</code> and <code>business.training</code>. Graded 100%; it is the style model for <code>find_queries.js</code>. The grading rule we followed there: every <code>find()</code> result keeps its <code>_id</code>.</li>
+          <li><span class="tag have">on file</span> <b>Unit 15</b> (indirect): the indexes that support the filters. F2 (<code>$elemMatch</code> on model and entropy) is served by <code>ix_score_model_entropy</code>.</li>
+        </ul></td>
+        <td>Unit 6 DQL: the filter is the <code>WHERE</code> clause and the projection is the <code>SELECT</code> list; <code>$regex</code> corresponds to <code>LIKE</code>/<code>REGEXP</code>.</td>
+      </tr>
+      <tr>
+        <td class="t">4</td>
+        <td class="f"><code>aggregate_pipelines.js</code><div class="src">5&ndash;7 pipelines, &ge;&nbsp;2 counted stages each; (a) <code>$unwind</code> (b) <code>$group</code> with accumulators (c) <code>$push</code> (d) <code>$filter</code> in <code>$project</code> (e) a reshaping <code>$project</code></div></td>
+        <td><ul>
+          <li><span class="tag have">on file</span> <b>Unit 12</b>: aggregation pipelines as stage composition, naming <code>$match</code>, <code>$group</code> and <code>$lookup</code> (p47)</li>
+          <li><span class="tag gap">missing</span> the MongoDB aggregation-pipeline slides. These are the lecture you thought had disappeared. The Unit 14 deck in the zip covers column-family databases.</li>
+        </ul></td>
+        <td><ul>
+          <li><span class="tag memo">from our sessions</span> <b>Unit 14</b>: 10 pipelines on <code>business</code> using <code>$match</code>, <code>$project</code>, <code>$unwind</code>, <code>$group</code> (with accumulators and <code>$push</code>), <code>$lookup</code>, <code>$filter</code>, <code>$sort</code>, <code>$skip</code> and <code>$limit</code>. Together these cover all five requirement letters (a)&ndash;(e).</li>
+        </ul></td>
+        <td>Unit 6 <code>GROUP BY</code>/<code>HAVING</code>, which correspond to <code>$group</code> followed by <code>$match</code>. Unit 7 joins, which correspond to <code>$lookup</code>; we don't need it, because the aggregate already holds the joined rows.</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="note">This applies to all four tasks: the brief requires every command to be preceded by a comment that justifies it within the application. Each command in our files carries a tag (<code>[F1]</code>, <code>[A3]</code>, &hellip;) and the Project 1 use cases (<code>UC-##</code>) it serves.</p>
+
+  <div class="prose">
+  <h2>Where the files are</h2>
+  <table class="wtable">
+    <thead><tr><th>Source</th><th>In the repo</th></tr></thead>
+    <tbody>
+      <tr><td>Lecture decks, Units 1&ndash;15, plus <code>unit11_mongo_data_design.pdf</code> and <code>unit8_exercises.pdf</code></td><td><code>course_materials/lectures.zip</code></td></tr>
+      <tr><td>MongoDB slides for Units 12&ndash;15 (CRUD, <code>find</code>, pipelines, indexes)</td><td>missing. The Unit 12&ndash;15 decks in the zip are the theory decks (document, key-value, column-family and graph databases). Only Unit 11 has its MongoDB deck.</td></tr>
+      <tr><td>Homework, Units 4&ndash;10 (SQL)</td><td><code>course_materials/0_unit_4.zip</code></td></tr>
+      <tr><td>Homework, Units 11&ndash;14 (MongoDB)</td><td>not in the repo</td></tr>
+      <tr><td>Homework, Unit 15 (indexes): the brief, <code>business.zip</code> and our submission</td><td><code>course_materials/0_unit_15/</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+</body>
+</html>

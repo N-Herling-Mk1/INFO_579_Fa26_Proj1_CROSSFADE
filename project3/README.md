@@ -29,7 +29,7 @@ docs/p3_plan.md                      the plan: boundary, draft queries, tests, f
 docs/local_mongodb_setup.md          native MongoDB 9.0.8 install on the Windows laptop (Nov 29) and its gotchas; site page #p3/setup
 scripts/build_aggregate_svg.py       rebuilds both diagrams
 scripts/build_example_document.py    rebuilds the example document from the Project 1 data
-panels/                              site pages: overview, aggregate, queries, tests, flair, brief
+panels/                              site pages: overview, taskmap (tasks vs lectures/homework), aggregate (the boundary decision), queries, tests, flair, server, setup, brief
 deliverables/  submission/           empty until the graded files exist
 index.html                           redirect stub to ../#p3
 ```
