@@ -1,19 +1,19 @@
 # CROSSFADE, Project 3: NoSQL Database
 
-INFO 579 (SQL/NoSQL Databases), Fall 2026. info579_group_1: Herling, Nathan; Pabari, Nidhi Nilesh. Due **Dec 13, 2026, 11:59 PM**.
+INFO 579 (SQL/NoSQL Databases), Fall 2026. info579_group_1: Herling, Nathan; Pabari, Nidhi Nilesh. Due **Sun Dec 13, 2026, 11:59 PM**.
 
-**Status: planning** (Nov 10, 2026). The brief has been read, a six-table aggregate boundary is agreed, and the queries, unit tests and a cluster "flair" are drafted. None of the graded files exist yet. The proposed flair runs on one Flask dashboard: a real MongoDB replica set driven from Flask (Tier 1) and Flask servers acting as peer-to-peer nodes (Tier 2). The full plan is [`docs/p3_plan.md`](docs/p3_plan.md); the site pages are under `#p3` on the [CROSSFADE site](https://n-herling-mk1.github.io/INFO_579_Fa26_Proj1_CROSSFADE/#p3).
+**Status (Dec 11, 2026):** all five graded files are built and in the submission zip. 14 use cases (7 find, 7 pipelines) plus 4 designed-to-fail examples (instructor-approved, labelled, kept in a block comment at the end of each query file). 146 tests; the full suite has not yet been run on the local MongoDB 9.0.8 install. Partner tasks: site page `#p3/nidhi`. Site: [CROSSFADE, Project 3](https://n-herling-mk1.github.io/INFO_579_Fa26_Proj1_CROSSFADE/#p3).
 
-## Deliverables (zipped as `project03_info579_group_1.zip`)
+## Deliverables (zipped as `submission/project03_info579_group_1.zip`)
 
 | Task | File | Status |
 |---|---|---|
-| 1 | `collection.json`, `collection.pdf` | Boundary agreed; example document built |
-| 2 | `collection_creation.js` | Planned |
-| 3 | `find_queries.js` | 7 queries, tested |
-| 4 | `aggregate_pipelines.js` | 7 pipelines, tested |
+| 1 | `collection.json`, `collection.pdf` | built, tested |
+| 2 | `collection_creation.js` | built, tested |
+| 3 | `find_queries.js` | 7 queries (F1–F7) + 2 designed to fail (EF1, EF2), tested |
+| 4 | `aggregate_pipelines.js` | 7 pipelines (A1–A7) + 2 designed to fail (EA1, EA2), tested |
 
-Graded files go in `deliverables/`; the submission zip is built from that folder only and lands in `submission/`.
+Graded files live in `deliverables/`; the submission zip is built from that folder only.
 
 ## Aggregate boundary
 
@@ -22,25 +22,45 @@ One document per track. Six tables joined by foreign keys in the Project 1 schem
 ## Layout
 
 ```
-brief/info579_project03.pdf          the assignment brief
-design/crossfade_p3_aggregate.svg    aggregate-boundary diagram (dark); _light.svg on white
-design/example_document_4818.json    one real document of the proposed collection (Extended JSON)
-docs/p3_plan.md                      the plan: boundary, draft queries, tests, flair, open decisions
-docs/local_mongodb_setup.md          native MongoDB 9.0.8 install on the Windows laptop (Nov 29) and its gotchas; site page #p3/setup
-scripts/build_aggregate_svg.py       rebuilds both diagrams
-scripts/build_example_document.py    rebuilds the example document from the Project 1 data
-panels/                              site pages: overview, taskmap (tasks vs lectures/homework), aggregate (the boundary decision), queries, tests, flair, server, setup, brief
-deliverables/  submission/           empty until the graded files exist
-index.html                           redirect stub to ../#p3
+deliverables/      the five graded files
+submission/        project03_info579_group_1.zip (the five files, flat)
+data/              p3_use_cases.json: the use cases, single source for the use-case page, PDF, queries page and tests
+tests/             pytest suite (146 tests, see tests/README.md) + p3_test_kit.zip (tests and every input, flat)
+nidhi/             partner starter kit: NIDHI_TODO.md, nidhi_find_queries.js, nidhi_aggregate_pipelines.js, nidhi_kit.zip
+bson/              collection.bson: the same 15 documents as binary BSON (companion, not graded)
+brief/             info579_project03.pdf
+design/            aggregate-boundary diagrams (dark, light), example document (track 4818), images
+docs/              p3_use_cases.pdf, local_mongodb_setup.md, p3_plan.md (Nov plan), server_design.md (shelved)
+panels/            site pages: overview, taskmap, usecases, nidhi, aggregate, queries, tests, flair, server, setup, brief
+scripts/           build scripts (below)
+index.html         redirect stub to ../#p3
 ```
 
-## Rebuilding
+## Rebuilding (repo root)
 
-From the repository root:
+`find_queries.js` and `aggregate_pipelines.js` are written by hand. After changing either, or the use cases, run in this order:
 
 ```
-python project3/scripts/build_aggregate_svg.py        # both diagrams into project3/design/
-python project3/scripts/build_example_document.py     # track 4818; pass another track_id to change it
+python project3/scripts/build_use_cases.py        # usecases.html + docs/p3_use_cases.pdf  (from data/p3_use_cases.json)
+python project3/scripts/build_queries_page.py     # queries.html                           (from the two .js files)
+python project3/scripts/build_tests_page.py       # tests.html + tests/p3_test_kit.zip
+python project3/scripts/build_submission_zip.py   # submission/project03_info579_group_1.zip
+python project3/scripts/build_nidhi_kit.py        # nidhi/ starters + nidhi_kit.zip
 ```
 
-`build_example_document.py` reads `project1/data_export/csv/` (written from the graded data.xlsx by `tools/export_p1_data.py`) and the column types in `project1/source/physical_model/crossfade_schema.sql`. If `pymongo` is installed it also parses the result with `bson.json_util`.
+The collection side:
+
+```
+python project3/scripts/build_collection.py       # collection.json + collection_creation.js (same rows)
+python project3/scripts/build_collection_pdf.py   # collection.pdf
+python project3/scripts/build_collection_bson.py  # bson/collection.bson
+python project3/scripts/build_aggregate_svg.py    # both diagrams into design/
+python project3/scripts/build_example_document.py # design/example_document_4818.json
+```
+
+## Tests
+
+```
+py -m pip install -r project3/tests/requirements.txt
+py -m pytest project3/tests          # needs mongod running and mongosh on PATH; drops and rebuilds the `crossfade` database
+```

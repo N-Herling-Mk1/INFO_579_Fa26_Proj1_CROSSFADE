@@ -6,12 +6,14 @@ CROSSFADE is a streaming service for independent artists where the catalogue is 
 
 **Site:** https://n-herling-mk1.github.io/INFO_579_Fa26_Proj1_CROSSFADE/
 
+<a href="https://n-herling-mk1.github.io/INFO_579_Fa26_Proj1_CROSSFADE/" title="Open the CROSSFADE site"><img src="assets/images/og_crossfade_x.jpg" alt="Open the CROSSFADE site" width="240"></a>
+
 | Folder | Project | Due | Status |
 |---|---|---|---|
 | [`design/`](design/) | Top-level design shared by all three | | |
 | [`project1/`](project1/) | Project 1: Database Design | Sep 27, 2026 | All 4 deliverables; submission zip in `project1/submission/` |
 | [`project2/`](project2/) | Project 2: SQL Database | Nov 8, 2026 | 1 of 4 `.sql` files (Task 1 ready to test), see [`project2/README.md`](project2/README.md) |
-| [`project3/`](project3/) | Project 3: NoSQL Database | Dec 13, 2026 | Planning: six-table aggregate agreed, queries/tests/flair drafted, see [`project3/README.md`](project3/README.md) |
+| [`project3/`](project3/) | Project 3: NoSQL Database | Dec 13, 2026 | All 5 deliverables built and in the submission zip; 146 tests, last local run pending; partner tasks at `#p3/nidhi`; see [`project3/README.md`](project3/README.md) |
 
 ## Layout
 
@@ -24,7 +26,7 @@ iframe that every page loads into. Routes are hashes: `#<section>/<page>[/<ancho
 | `#p1/<panel>[/<anchor>]` | `project1/panels/<panel>.html` (unchanged) |
 | `#p2/overview`, `#p2/usecases`, `#p2/brief` | `project2/panels/<panel>.html` |
 | `#p2/implementation`, `#p2/single`, `#p2/multiple`, `#p2/routines` | `project2/panels/file.html?f=<id>` |
-| `#p3/overview`, `#p3/aggregate`, `#p3/queries`, `#p3/tests`, `#p3/flair`, `#p3/setup`, `#p3/brief` | `project3/panels/<panel>.html` |
+| `#p3/overview`, `#p3/taskmap`, `#p3/usecases`, `#p3/nidhi`, `#p3/aggregate`, `#p3/queries`, `#p3/tests`, `#p3/flair`, `#p3/server`, `#p3/setup`, `#p3/brief` | `project3/panels/<panel>.html` |
 | `#home/p3brief` | `project3/panels/brief.html` |
 | `#design` | `design/panel.html` |
 | `#crossbones` (skull button, top right; no tab) | `crossbones/panel.html` |
@@ -57,7 +59,8 @@ project1/        Database Design: deliverables, sources, docs, panels
   data_export/   the graded data.xlsx as data.csv (whole sheet) and csv/<table>.csv, plus crossfade_project1_data.zip
   brief/         (to add) info579_project01.pdf; the Project 1 page shows it once it exists
 project2/        SQL Database: deliverables, panels, use cases, scripts
-project3/        NoSQL Database: brief, plan (docs/p3_plan.md), aggregate diagrams, example document, panels, scripts
+project3/        NoSQL Database: deliverables, submission zip, use cases (data/p3_use_cases.json), tests + kit, panels, scripts,
+                 nidhi/ (partner starter kit, page #p3/nidhi); see project3/README.md
 course_materials/  course zips kept for transport only; not linked from the site (see below)
 boot_site.ps1    local preview server for the whole repo
 ```
