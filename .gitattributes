@@ -2,6 +2,7 @@
 # own guess (no NUL byte = text) would treat them as text and corrupt them on checkout.
 *.pdf   binary
 *.zip   binary
+*.bson  binary
 *.png   binary
 *.jpg   binary
 *.ico   binary
