@@ -25,14 +25,14 @@
   <h1>Local MongoDB setup</h1>
   <p class="group-line">Project 3 &middot; environment &middot; installed Nov 29, 2026 &middot; Windows laptop</p>
   <p class="lede">How MongoDB was installed natively on the Windows laptop with <code>winget</code>, how it was checked, and the problems hit along the way. It was first used to test the Unit 13 assignment, before any Project 3 run.</p>
-  <div class="callout"><p><strong>Installed and verified (Nov 29, 2026).</strong> MongoDB Server 9.0.8 runs as a Windows service, with mongosh 2.14.1 and Database Tools 100.20.1. <strong>Dec 11, 2026:</strong> all 150 Project 3 tests pass on it (Python 3.14.3), run from a fresh download of the run-it-locally bundle on the <a href="../../index.html#p3/overview" target="_top">Project 3 overview</a>; every designed-to-fail error code (51091, 51246, 15955, 2) confirmed on 9.0.8.</p></div>
+  <div class="callout"><p><strong>Installed and verified (Nov 29, 2026).</strong> MongoDB Server 9.0.8 was installed as a Windows service, with mongosh 2.14.1 and Database Tools 100.20.1; by Dec 11 the server reports <strong>9.0.9</strong> (<code>db.version()</code>), so it has been updated since. <strong>Dec 11, 2026:</strong> all 150 Project 3 tests pass on 9.0.9 (Python 3.14.3), run from a fresh download of the run-it-locally bundle on the <a href="../../index.html#p3/overview" target="_top">Project 3 overview</a>; every designed-to-fail error code (51091, 51246, 15955, 2) confirmed on 9.0.9.</p></div>
 
   <div class="prose">
   <h2>What is installed</h2>
   <table class="deltable">
     <thead><tr><th>Component</th><th>winget Id</th><th>Version</th><th>Folder (on PATH)</th></tr></thead>
     <tbody>
-      <tr><td>Server (<code>mongod</code>)</td><td><code>MongoDB.Server</code></td><td>9.0.8</td><td><code>C:\Program Files\MongoDB\Server\9.0\bin</code></td></tr>
+      <tr><td>Server (<code>mongod</code>)</td><td><code>MongoDB.Server</code></td><td>9.0.8 (Nov 29); 9.0.9 by Dec 11</td><td><code>C:\Program Files\MongoDB\Server\9.0\bin</code></td></tr>
       <tr><td>Shell (<code>mongosh</code>)</td><td><code>MongoDB.Shell</code></td><td>2.14.1</td><td><code>%LOCALAPPDATA%\Programs\mongosh</code></td></tr>
       <tr><td>Database Tools (<code>mongoimport</code>, &hellip;)</td><td><code>MongoDB.DatabaseTools</code></td><td>100.20.1</td><td><code>C:\Program Files\MongoDB\Tools\100\bin</code></td></tr>
     </tbody>
@@ -94,12 +94,12 @@ mongosh --quiet --eval "db.runCommand({ping:1})"     # { ok: 1 }</pre></li>
 
   <h2>What this changes for Project 3</h2>
   <ul class="tight">
-    <li><span class="tag-open">[open]</span> <b>Re-run the 83 tests on 9.0.8.</b> From the repo root (the tests drop and rebuild the <code>crossfade</code> database; the Unit 13 <code>business</code> database is not touched):
+    <li><span class="tag-ok">[done Dec 11]</span> <b>Re-run the tests on the native server.</b> All 150 pass on 9.0.9 (two logged runs compared: MATCH). From the repo root (the tests drop and rebuild the <code>crossfade</code> database; the Unit 13 <code>business</code> database is not touched):
 <pre class="cmd">py -m pip install -r project3/tests/requirements.txt
 py -m pytest project3/tests</pre></li>
     <li><span class="tag-ok">[noted]</span> <b>Skip the <code>docker run ... -p 27017:27017 mongo:8</code> line</b> in <code>project3/tests/README.md</code>. The native service already holds port 27017, so that container couldn't bind to it, and it isn't needed.</li>
     <li><span class="tag-ok">[noted]</span> <b>Port 27017 is taken by the native service.</b> The companion server design (rule 3) already planned for this: the Docker <code>mongo</code> runs on the compose network with no port on the host, so the two don't collide.</li>
-    <li><span class="tag-ok">[noted]</span> <b>Versions differ.</b> The Docker design uses <code>mongo:8</code>; the native server is 9.0.8. If a result differs between them, check this first.</li>
+    <li><span class="tag-ok">[noted]</span> <b>Versions differ.</b> The Docker design uses <code>mongo:8</code>; the native server is 9.0.9. If a result differs between them, check this first.</li>
   </ul>
   </div>
 </div>

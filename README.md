@@ -13,7 +13,27 @@ CROSSFADE is a streaming service for independent artists where the catalogue is 
 | [`design/`](design/) | Top-level design shared by all three | | |
 | [`project1/`](project1/) | Project 1: Database Design | Sep 27, 2026 | All 4 deliverables; submission zip in `project1/submission/` |
 | [`project2/`](project2/) | Project 2: SQL Database | Nov 8, 2026 | 1 of 4 `.sql` files (Task 1 ready to test), see [`project2/README.md`](project2/README.md) |
-| [`project3/`](project3/) | Project 3: NoSQL Database | Dec 13, 2026 | All 5 deliverables built and in the submission zip; 150 tests, all passed on MongoDB 9.0.8 (Windows), Dec 11, 2026; run-it-locally bundle in `project3/local_run/`; partner tasks at `#p3/nidhi`; see [`project3/README.md`](project3/README.md) |
+| [`project3/`](project3/) | Project 3: NoSQL Database | Dec 13, 2026 | All 5 deliverables built and in the submission zip; 150 tests, all passed on MongoDB 9.0.9 (Windows), Dec 11, 2026; run-it-locally bundle in `project3/local_run/` ([run it](#run-project-3-locally)); partner tasks at `#p3/nidhi`; see [`project3/README.md`](project3/README.md) |
+
+## Run Project 3 locally
+
+One download runs the submission exactly as handed in, then all 150 tests against it. Needs MongoDB Server running,
+`mongosh` on PATH and Python (setup: site page Project 3 > Local MongoDB). The tests drop and rebuild the `crossfade` database.
+
+```powershell
+Invoke-WebRequest "https://n-herling-mk1.github.io/INFO_579_Fa26_Proj1_CROSSFADE/project3/local_run/p3_local_run.zip" -OutFile .\p3_local_run.zip
+Expand-Archive .\p3_local_run.zip -DestinationPath . -Force
+cd .\p3_local_run
+powershell -ExecutionPolicy Bypass -File .\run_local.ps1 -Log
+```
+
+Options combine: `-Log` (save the run to `results\<COMPUTER>_<date>_<time>.zip`), `-Show` (print every query's result),
+`-PrintDb` (print the whole database), `-Only finds|aggs|fails|collection|none` (part of the suite). Two `-Log` runs are
+checked against each other with `compare_runs.ps1 -Mine <zip> -Theirs <zip>` (inputs, every test outcome, the four
+designed-to-fail error codes). Full guide: `project3/local_run/RUN_LOCAL.md`.
+
+**Last verified Dec 11, 2026:** 150 passed on MongoDB 9.0.9 (Windows, Python 3.14.3, PowerShell 5.1), from a fresh download of the bundle on the live site;
+two logged runs compared: `VERDICT: MATCH` (same input hashes, 150/150 identical outcomes, error codes 51091, 51246, 15955, 2).
 
 ## Layout
 
@@ -60,6 +80,7 @@ project1/        Database Design: deliverables, sources, docs, panels
   brief/         (to add) info579_project01.pdf; the Project 1 page shows it once it exists
 project2/        SQL Database: deliverables, panels, use cases, scripts
 project3/        NoSQL Database: deliverables, submission zip, use cases (data/p3_use_cases.json), tests + kit, panels, scripts,
+                 local_run/ (run-it-locally bundle: run_local.ps1, show.js, print_db.js, compare_runs.ps1),
                  nidhi/ (partner starter kit, page #p3/nidhi); see project3/README.md
 course_materials/  course zips kept for transport only; not linked from the site (see below)
 boot_site.ps1    local preview server for the whole repo

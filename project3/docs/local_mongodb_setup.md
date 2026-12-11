@@ -2,13 +2,13 @@
 
 Repo copy of the site page `#p3/setup` (`project3/panels/setup.html`). How MongoDB was installed natively with `winget`, how it was checked, and the problems hit along the way. It was first used to test the INFO 579 Unit 13 assignment, before any Project 3 run.
 
-**Status:** installed and verified. The 80 Project 3 tests last passed on MongoDB 8.0 (Nov 22) and have **not** been re-run on 9.0.8 yet.
+**Status:** installed and verified. 9.0.8 was installed Nov 29; by Dec 11 the server reports **9.0.9** (`db.version()`). All 150 Project 3 tests pass on 9.0.9 (Dec 11, 2026), from a fresh download of the run-it-locally bundle; two logged runs compared with `compare_runs.ps1`: MATCH.
 
 ## What is installed
 
 | Component | winget Id | Version | Folder (on PATH) |
 |---|---|---|---|
-| Server (`mongod`) | `MongoDB.Server` | 9.0.8 | `C:\Program Files\MongoDB\Server\9.0\bin` |
+| Server (`mongod`) | `MongoDB.Server` | 9.0.8 (Nov 29); 9.0.9 by Dec 11 | `C:\Program Files\MongoDB\Server\9.0\bin` |
 | Shell (`mongosh`) | `MongoDB.Shell` | 2.14.1 | `%LOCALAPPDATA%\Programs\mongosh` |
 | Database Tools (`mongoimport`, ...) | `MongoDB.DatabaseTools` | 100.20.1 | `C:\Program Files\MongoDB\Tools\100\bin` |
 
@@ -59,11 +59,11 @@ The first workload was the Unit 13 assignment (`find` queries on a `business` da
 
 ## What this changes for Project 3
 
-- **[open] Re-run the 80 tests on 9.0.8.** From the repo root (the tests drop and rebuild the `crossfade` database; the Unit 13 `business` database is not touched):
+- **[done Dec 11] Re-run the tests on the native server.** All 150 pass on 9.0.9. From the repo root (the tests drop and rebuild the `crossfade` database; the Unit 13 `business` database is not touched):
   ```powershell
   py -m pip install -r project3/tests/requirements.txt
   py -m pytest project3/tests
   ```
 - **Skip the `docker run ... -p 27017:27017 mongo:8` line** in `project3/tests/README.md`. The native service already holds port 27017, so that container couldn't bind to it, and it isn't needed.
 - **Port 27017 is taken by the native service.** The companion server design (`docs/server_design.md`, rule 3) already planned for this: the Docker `mongo` runs on the compose network with no port on the host.
-- **Versions differ.** The Docker design uses `mongo:8`; the native server is 9.0.8. If a result differs between them, check this first.
+- **Versions differ.** The Docker design uses `mongo:8`; the native server is 9.0.9. If a result differs between them, check this first.
