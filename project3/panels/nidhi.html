@@ -45,22 +45,31 @@
     <thead><tr><th>#</th><th>Task</th><th>Done when</th><th>Status</th></tr></thead>
     <tbody>
       <tr><td class="id">T1</td><td>Install MongoDB Server, mongosh and the Python packages (<a href="../../index.html#p3/setup" target="_top">Local MongoDB</a> page).</td><td><code>mongosh --quiet --eval "db.runCommand({ping:1})"</code> prints <code>{ ok: 1 }</code></td><td class="st"><span class="mark open">open</span></td></tr>
-      <tr><td class="id">T2</td><td>Get the repo and run the whole test suite, unchanged (<a href="#t2">below</a>).</td><td>the last line says <b>150 passed</b>; send Steve that line and your MongoDB version</td><td class="st"><span class="mark open">open</span></td></tr>
+      <tr><td class="id">T2</td><td>Run the whole test suite, unchanged, with <code>run_local.ps1 -Log</code>, and send Steve the results zip it writes (<a href="#t2">below</a>).</td><td>the run ends <code>DONE: all selected tests passed</code>; Steve has your <code>results\&lt;COMPUTER&gt;_&lt;date&gt;_&lt;time&gt;.zip</code></td><td class="st"><span class="mark open">open</span></td></tr>
       <tr><td class="id">T3</td><td>Write the 7 <code>find</code> queries (F1&ndash;F7) in <code>nidhi_find_queries.js</code> (<a href="#t3">below</a>).</td><td>every F1&ndash;F7 test passes against your file</td><td class="st"><span class="mark open">open</span></td></tr>
       <tr class="stretch"><td class="id">T4</td><td><i>Stretch:</i> pipelines in <code>nidhi_aggregate_pipelines.js</code>, A5 and A6 first (<a href="#t4">below</a>).</td><td>their tests pass against your file</td><td class="st"><span class="mark open">open</span></td></tr>
-      <tr><td class="id">T5</td><td>Report back (<a href="#t5">below</a>).</td><td>Steve has your files, your pytest summary lines, and a note on anything that failed or confused you</td><td class="st"><span class="mark open">open</span></td></tr>
+      <tr><td class="id">T5</td><td>Report back (<a href="#t5">below</a>).</td><td>Steve has your T2 results zip, your <code>.js</code> file(s), your pytest summary lines, and a note on anything that failed or confused you</td><td class="st"><span class="mark open">open</span></td></tr>
     </tbody>
   </table>
 
   <div class="prose">
-  <h2 id="t2">T2: run the suite as shipped</h2>
-<pre class="cmd">git clone https://github.com/N-Herling-Mk1/INFO_579_Fa26_Proj1_CROSSFADE.git
-cd INFO_579_Fa26_Proj1_CROSSFADE
-py -m pip install -r project3/tests/requirements.txt
-py -m pytest project3/tests</pre>
-  <p>The tests drop and rebuild a database named <code>crossfade</code> on your local MongoDB. Nothing else is touched. What each test file checks is on the <a href="../../index.html#p3/tests" target="_top">Tests</a> page.</p>
+  <h2 id="t2">T2: run the suite as shipped, and send the results</h2>
+  <p>Use the run-it-locally bundle (the button on the <a href="../../index.html#p3/overview" target="_top">Project 3 overview</a>), in an empty folder:</p>
+<pre class="cmd">Invoke-WebRequest "https://n-herling-mk1.github.io/INFO_579_Fa26_Proj1_CROSSFADE/project3/local_run/p3_local_run.zip" -OutFile .\p3_local_run.zip
+Expand-Archive .\p3_local_run.zip -DestinationPath . -Force
+cd .\p3_local_run
+powershell -ExecutionPolicy Bypass -File .\run_local.ps1 -Log</pre>
+  <p><code>-Log</code> shows everything on screen as usual and also writes it to a results folder, then zips it: <code>results\&lt;COMPUTER&gt;_&lt;date&gt;_&lt;time&gt;.zip</code>, holding</p>
+  <ul class="tight">
+    <li><code>run_log.txt</code>: everything shown on screen</li>
+    <li><code>environment.txt</code>: machine, versions, run options, and a SHA-256 of every input file</li>
+    <li><code>test_results.txt</code>: one line per test with its outcome, sorted</li>
+    <li><code>pytest_junit.xml</code>: pytest&rsquo;s own report</li>
+  </ul>
+  <p><b>Send Steve that zip.</b> He compares it with his own run using <code>compare_runs.ps1</code> (in the bundle): same inputs, same 150 outcomes, same four designed-to-fail error codes. The tests drop and rebuild a database named <code>crossfade</code> on your local MongoDB. Nothing else is touched. What each test file checks is on the <a href="../../index.html#p3/tests" target="_top">Tests</a> page.</p>
 
   <h2 id="t3">T3: write the find queries</h2>
+  <p>T3 and T4 run the tests from a copy of the repo: <code>git clone https://github.com/N-Herling-Mk1/INFO_579_Fa26_Proj1_CROSSFADE.git</code>, then <code>py -m pip install -r project3/tests/requirements.txt</code> in it.</p>
   <ol class="steps">
     <li>Open <code>nidhi_find_queries.js</code>. Under each command's comment there is a <code>STUB</code> line. Replace it with your own <code>db.tracks.find(filter, projection)</code>.</li>
     <li>Keep every comment line as it is. The tests read the comments (use case, requirements, expected rows).</li>
@@ -94,7 +103,7 @@ py -m pytest project3/tests</pre>
   <p>Same idea with <code>nidhi_aggregate_pipelines.js</code>, run with <code>--aggs=C:\path\to\nidhi_aggregate_pipelines.js</code>. Start with A5 (count uploads at each pipeline stage: <code>$group</code> with <code>$sum</code> and <code>$push</code>, then a reshaping <code>$project</code>) and A6 (payout readiness by country: <code>$group</code> with <code>$sum</code>, then a reshaping <code>$project</code>). Each comment says which requirements the pipeline must use and the rows it must return, in order. Slides: unit14_mongo_agg p13&ndash;16, 29&ndash;36.</p>
 
   <h2 id="t5">T5: report back</h2>
-  <p>Send Steve: your <code>.js</code> file(s), the pytest summary line from T2 and from your own runs, your MongoDB version, and a line for anything that failed, was unclear, or where you think a use case asks for something different from what its comment says.</p>
+  <p>Send Steve: your T2 results zip, your <code>.js</code> file(s), the pytest summary lines from your own runs, your MongoDB version, and a line for anything that failed, was unclear, or where you think a use case asks for something different from what its comment says.</p>
   </div>
 </div>
 </body>

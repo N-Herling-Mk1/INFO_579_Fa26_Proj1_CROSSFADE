@@ -9,23 +9,30 @@ Two jobs: (1) run the project and its tests on your own laptop, as a second, ind
 | # | Task | Done when |
 |---|---|---|
 | T1 | Install MongoDB Server, mongosh and the Python packages (site page Project 3 > Local MongoDB). | `mongosh --quiet --eval "db.runCommand({ping:1})"` prints `{ ok: 1 }` |
-| T2 | Get the repo and run the whole test suite, unchanged. | the last line says **150 passed**; send Steve that line and your MongoDB version |
+| T2 | Run the whole test suite, unchanged, with `run_local.ps1 -Log`, and send Steve the results zip it writes. | the run ends `DONE: all selected tests passed`; Steve has your `results\<COMPUTER>_<date>_<time>.zip` |
 | T3 | Write the 7 `find` queries (F1–F7) in `nidhi_find_queries.js`. | every F1–F7 test passes against your file |
 | T4 | Stretch: write pipelines in `nidhi_aggregate_pipelines.js`, A5 and A6 first. | their tests pass against your file |
-| T5 | Report back. | Steve has your files, your pytest summary lines, and a note on anything that failed or confused you |
+| T5 | Report back. | Steve has your T2 results zip, your `.js` file(s), your pytest summary lines, and a note on anything that failed or confused you |
 
-## T2: run the suite as shipped
+## T2: run the suite as shipped, and send the results
+
+Use the run-it-locally bundle (the button on the Project 3 overview page), in an empty folder:
 
 ```powershell
-git clone https://github.com/N-Herling-Mk1/INFO_579_Fa26_Proj1_CROSSFADE.git
-cd INFO_579_Fa26_Proj1_CROSSFADE
-py -m pip install -r project3/tests/requirements.txt
-py -m pytest project3/tests
+Invoke-WebRequest "https://n-herling-mk1.github.io/INFO_579_Fa26_Proj1_CROSSFADE/project3/local_run/p3_local_run.zip" -OutFile .\p3_local_run.zip
+Expand-Archive .\p3_local_run.zip -DestinationPath . -Force
+cd .\p3_local_run
+powershell -ExecutionPolicy Bypass -File .\run_local.ps1 -Log
 ```
+
+`-Log` shows everything on screen as usual and also writes it to a results folder, then zips it:
+`results\<COMPUTER>_<date>_<time>.zip`, holding `run_log.txt` (the screen output), `environment.txt` (versions and a SHA-256 of every input file), `test_results.txt` (one line per test with its outcome) and `pytest_junit.xml`. **Send Steve that zip.** He compares it with his own run using `compare_runs.ps1`: same inputs, same 150 outcomes, same four designed-to-fail error codes.
 
 The tests drop and rebuild a database named `crossfade` on your local MongoDB. Nothing else is touched.
 
 ## T3: write the find queries
+
+T3 and T4 run the tests from a copy of the repo: `git clone https://github.com/N-Herling-Mk1/INFO_579_Fa26_Proj1_CROSSFADE.git`, then `py -m pip install -r project3/tests/requirements.txt` in it.
 
 1. Open `nidhi_find_queries.js` (in this kit). Under each command's comment there is a `STUB` line. Replace it with your own `db.tracks.find(filter, projection)`.
 2. Keep every comment line as it is. The tests read the comments (use case, requirements, expected rows).
@@ -55,4 +62,4 @@ Same idea with `nidhi_aggregate_pipelines.js` and `--aggs=C:\path\to\nidhi_aggre
 
 ## T5: report back
 
-Send Steve: your `.js` file(s), the pytest summary line from T2 and from your own runs, your MongoDB version, and a line for anything that failed, was unclear, or where you think a use case asks for something different from what its comment says.
+Send Steve: your T2 results zip, your `.js` file(s), the pytest summary lines from your own runs, and a line for anything that failed, was unclear, or where you think a use case asks for something different from what its comment says.

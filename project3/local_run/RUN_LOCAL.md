@@ -11,6 +11,7 @@ INFO 579, info579_group_1. Everything needed to run the Project 3 submission and
 | `run_local.ps1` | runs everything below in order, with progress prints; options below |
 | `show.js` | runs one query file and prints what each `find` / `aggregate` returns (not graded; a viewing aid) |
 | `print_db.js` | prints the database: validator settings, indexes, every document (read-only; a viewing aid) |
+| `compare_runs.ps1` | compares two `-Log` results (folders or zips): inputs, test outcomes, designed-to-fail codes |
 | `RUN_LOCAL.md` | this file |
 
 ## Before you start
@@ -31,6 +32,7 @@ powershell -ExecutionPolicy Bypass -File .\run_local.ps1
 
 | Add | Effect |
 |---|---|
+| `-Log` | also write everything to `results\<COMPUTER>_<date>_<time>\` and zip it (see below) |
 | `-Show` | steps 5-6 also print what every query and pipeline returns |
 | `-PrintDb` | step 4 prints the whole database (validator, indexes, all 15 documents) |
 | `-Only finds` | run only the `find_queries.js` tests (51) |
@@ -46,6 +48,29 @@ powershell -ExecutionPolicy Bypass -File .\run_local.ps1 -Only none -PrintDb
 ```
 
 The `finds` and `aggs` selections each hold that file's command tests, planted bugs, use cases and its two designed-to-fail examples; the 11 tests of the use-case list itself (inventory, requirement coverage) run only with the full suite.
+
+## Save a run, and compare two runs
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run_local.ps1 -Log
+```
+
+Step 9 writes `results\<COMPUTER>_<yyyyMMdd_HHmmss>\` and a zip of it:
+
+| File | Holds |
+|---|---|
+| `run_log.txt` | everything shown on screen |
+| `environment.txt` | machine, OS, PowerShell / Python / pytest / mongosh / MongoDB versions, run options, outcome counts, SHA-256 of the submission zip, the test kit and the five graded files |
+| `test_results.txt` | one line per test, `<file>::<test>  PASSED/FAILED/ERROR/SKIPPED`, sorted |
+| `pytest_junit.xml` | pytest's own report |
+
+Compare two runs (yours and a partner's, or two of yours):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\compare_runs.ps1 -Mine .\results\<yours>.zip -Theirs .\<theirs>.zip
+```
+
+It checks the input hashes, the test outcomes line by line and the designed-to-fail error codes, shows the versions side by side, and ends `VERDICT: MATCH` or `VERDICT: DIFFER`.
 
 ## Print the database
 

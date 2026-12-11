@@ -13,7 +13,7 @@ CROSSFADE is a streaming service for independent artists where the catalogue is 
 | [`design/`](design/) | Top-level design shared by all three | | |
 | [`project1/`](project1/) | Project 1: Database Design | Sep 27, 2026 | All 4 deliverables; submission zip in `project1/submission/` |
 | [`project2/`](project2/) | Project 2: SQL Database | Nov 8, 2026 | 1 of 4 `.sql` files (Task 1 ready to test), see [`project2/README.md`](project2/README.md) |
-| [`project3/`](project3/) | Project 3: NoSQL Database | Dec 13, 2026 | All 5 deliverables built and in the submission zip; 150 tests, last local run pending; partner tasks at `#p3/nidhi`; see [`project3/README.md`](project3/README.md) |
+| [`project3/`](project3/) | Project 3: NoSQL Database | Dec 13, 2026 | All 5 deliverables built and in the submission zip; 150 tests, all passed on MongoDB 9.0.8 (Windows), Dec 11, 2026; run-it-locally bundle in `project3/local_run/`; partner tasks at `#p3/nidhi`; see [`project3/README.md`](project3/README.md) |
 
 ## Layout
 

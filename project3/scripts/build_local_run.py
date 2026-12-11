@@ -5,9 +5,10 @@
 One download with everything needed to run the submission and the tests on a fresh machine:
     p3_local_run/project03_info579_group_1.zip   the submission, as uploaded (from project3/submission/)
     p3_local_run/p3_test_kit.zip                 the pytest suite and its inputs (from project3/tests/)
-    p3_local_run/run_local.ps1                   runs it all in order, with progress prints (-Show, -PrintDb, -Only)
+    p3_local_run/run_local.ps1                   runs it all in order, with progress prints (-Log, -Show, -PrintDb, -Only)
     p3_local_run/show.js                         prints what every find / aggregate in a query file returns
     p3_local_run/print_db.js                     prints the database: validator, indexes, every document
+    p3_local_run/compare_runs.ps1                compares two run_local.ps1 -Log results (inputs, outcomes, error codes)
     p3_local_run/RUN_LOCAL.md                    the same steps by hand
 
 Run it after build_submission_zip.py and build_tests_page.py, so it packs their latest output.
@@ -25,6 +26,7 @@ FILES = [P3 / "submission" / "project03_info579_group_1.zip",
          P3 / "local_run" / "run_local.ps1",
          P3 / "local_run" / "show.js",
          P3 / "local_run" / "print_db.js",
+         P3 / "local_run" / "compare_runs.ps1",
          P3 / "local_run" / "RUN_LOCAL.md"]
 STAMP = (2026, 12, 13, 0, 0, 0)          # fixed, so an unchanged bundle rebuilds byte for byte
 
