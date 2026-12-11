@@ -38,7 +38,7 @@
 // STUB line. Replace each STUB with your own db.tracks.find(filter, projection) for that use case.
 // Keep every comment line exactly as it is: the tests read them.
 // Run the tests against this file (repo root):
-//   py -m pytest project3/tests/test_use_cases.py project3/tests/test_queries.py --finds <path to this file>
+//   py -m pytest project3/tests/test_use_cases.py project3/tests/test_queries.py --finds=<path to this file>
 // -----------------------------------------------------------------------------
 
 db = db.getSiblingDB("crossfade");

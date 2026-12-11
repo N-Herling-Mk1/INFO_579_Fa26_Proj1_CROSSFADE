@@ -35,10 +35,17 @@ mongosh --quiet --file .\sub\find_queries.js           # two designed-to-fail bl
 mongosh --quiet --file .\sub\aggregate_pipelines.js    # two designed-to-fail blocks, each "(as expected)"
 
 Expand-Archive .\p3_test_kit.zip -DestinationPath . -Force
+py -m pip install -r .\p3_test_kit\requirements.txt
+$sub = (Resolve-Path .\sub).Path                     # point the tests at the submitted files
+$env:CROSSFADE_COLLECTION = "$sub\collection.json"
+$env:CROSSFADE_CREATION   = "$sub\collection_creation.js"
+$env:CROSSFADE_FINDS      = "$sub\find_queries.js"
+$env:CROSSFADE_AGGS       = "$sub\aggregate_pipelines.js"
 cd .\p3_test_kit
-py -m pip install -r requirements.txt
-py -m pytest -v --collection ..\sub\collection.json --creation ..\sub\collection_creation.js --finds ..\sub\find_queries.js --aggs ..\sub\aggregate_pipelines.js
+py -m pytest
 ```
+
+Set the input files through these environment variables, not as `--collection PATH` options: run from the kit folder with no test path, pytest roots itself in the wrong folder and rejects those options.
 
 Use double quotes outside and single quotes inside for `--eval` in PowerShell; the other way round, PowerShell drops the inner quotes.
 

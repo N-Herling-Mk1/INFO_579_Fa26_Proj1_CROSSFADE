@@ -41,8 +41,8 @@ BANNER = """// -----------------------------------------------------------------
 //   {cmd}
 // -----------------------------------------------------------------------------
 """
-CMD = {"find": "py -m pytest project3/tests/test_use_cases.py project3/tests/test_queries.py --finds <path to this file>",
-       "agg": "py -m pytest project3/tests/test_use_cases.py project3/tests/test_queries.py --aggs <path to this file>"}
+CMD = {"find": "py -m pytest project3/tests/test_use_cases.py project3/tests/test_queries.py --finds=<path to this file>",
+       "agg": "py -m pytest project3/tests/test_use_cases.py project3/tests/test_queries.py --aggs=<path to this file>"}
 WHAT = {"find": "db.tracks.find(filter, projection)", "agg": "db.tracks.aggregate([...])"}
 
 

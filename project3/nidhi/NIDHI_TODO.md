@@ -34,7 +34,7 @@ The tests drop and rebuild a database named `crossfade` on your local MongoDB. N
 5. Test as you go (repo root; put your file anywhere and give its path):
 
 ```powershell
-py -m pytest project3/tests/test_use_cases.py project3/tests/test_queries.py --finds C:\path\to\nidhi_find_queries.js
+py -m pytest project3/tests/test_use_cases.py project3/tests/test_queries.py --finds=C:\path\to\nidhi_find_queries.js
 ```
 
 A stub fails only its own command's tests, so you can do one query at a time and watch the failures drop. The pipeline tests in the same run use our `aggregate_pipelines.js`, so they pass either way. Leave out `test_mutants.py`: it plants bugs by editing our exact query text, so it doesn't apply to your file.
@@ -51,7 +51,7 @@ A stub fails only its own command's tests, so you can do one query at a time and
 
 ## T4 (stretch): pipelines
 
-Same idea with `nidhi_aggregate_pipelines.js` and `--aggs C:\path\to\nidhi_aggregate_pipelines.js`. Start with A5 (count uploads at each pipeline stage: `$group` with `$sum` and `$push`, then a reshaping `$project`) and A6 (payout readiness by country: `$group` with `$sum`, then a reshaping `$project`). Each comment says which requirements the pipeline must use and the rows it must return, in order. Slides: unit14_mongo_agg p13–16, 29–36.
+Same idea with `nidhi_aggregate_pipelines.js` and `--aggs=C:\path\to\nidhi_aggregate_pipelines.js`. Start with A5 (count uploads at each pipeline stage: `$group` with `$sum` and `$push`, then a reshaping `$project`) and A6 (payout readiness by country: `$group` with `$sum`, then a reshaping `$project`). Each comment says which requirements the pipeline must use and the rows it must return, in order. Slides: unit14_mongo_agg p13–16, 29–36.
 
 ## T5: report back
 

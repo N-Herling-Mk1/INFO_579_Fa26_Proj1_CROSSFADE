@@ -42,14 +42,22 @@ Need ($LASTEXITCODE -eq 0) "aggregate_pipelines.js failed"
 
 Step 6 "unpacking p3_test_kit.zip and installing its Python packages"
 Expand-Archive .\p3_test_kit.zip -DestinationPath . -Force
-py -m pip install -q -r .\p3_test_kit\requirements.txt
+py -m pip install -q --disable-pip-version-check --no-warn-script-location -r .\p3_test_kit\requirements.txt
 Need ($LASTEXITCODE -eq 0) "pip install failed"
 Write-Host "      ok"
 
 Step 7 "pytest: the test kit against the files in the submission (target: all passed)"
-$env:CROSSFADE_MONGO_URI = $Uri
+# The tests take their input files from environment variables. (Passing them as --collection PATH etc.
+# without a test path makes pytest root itself in the wrong folder and never load the kit's conftest.py.)
+$sub = (Resolve-Path .\sub).Path
+$env:CROSSFADE_MONGO_URI  = $Uri
+$env:CROSSFADE_COLLECTION = Join-Path $sub "collection.json"
+$env:CROSSFADE_CREATION   = Join-Path $sub "collection_creation.js"
+$env:CROSSFADE_FINDS      = Join-Path $sub "find_queries.js"
+$env:CROSSFADE_AGGS       = Join-Path $sub "aggregate_pipelines.js"
+Write-Host "      testing: $sub\{collection.json, collection_creation.js, find_queries.js, aggregate_pipelines.js}"
 Push-Location .\p3_test_kit
-py -m pytest -v --collection ..\sub\collection.json --creation ..\sub\collection_creation.js --finds ..\sub\find_queries.js --aggs ..\sub\aggregate_pipelines.js
+py -m pytest
 $rc = $LASTEXITCODE
 Pop-Location
 Write-Host ""

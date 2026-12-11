@@ -67,7 +67,7 @@ py -m pytest project3/tests</pre>
     <li>Work from the comment above each stub: what the query is for, its input, which operators the brief wants it to use, and how many documents (and which <code>_id</code>s) it should return. The <a href="../../index.html#p3/usecases" target="_top">Use cases</a> page has the same, with more context.</li>
     <li>Don't open <code>project3/deliverables/find_queries.js</code> or the <i>Queries &amp; pipelines</i> page until you're done; that's the point of writing them yourself.</li>
     <li>Test as you go (repo root; your file can live anywhere):
-<pre class="cmd">py -m pytest project3/tests/test_use_cases.py project3/tests/test_queries.py --finds C:\path\to\nidhi_find_queries.js</pre></li>
+<pre class="cmd">py -m pytest project3/tests/test_use_cases.py project3/tests/test_queries.py --finds=C:\path\to\nidhi_find_queries.js</pre></li>
   </ol>
   <ul class="tight">
     <li>A stub fails only its own command's tests, so you can do one query at a time and watch the failures drop.</li>
@@ -91,7 +91,7 @@ py -m pytest project3/tests</pre>
 
   <div class="prose">
   <h2 id="t4">T4 (stretch): pipelines</h2>
-  <p>Same idea with <code>nidhi_aggregate_pipelines.js</code>, run with <code>--aggs C:\path\to\nidhi_aggregate_pipelines.js</code>. Start with A5 (count uploads at each pipeline stage: <code>$group</code> with <code>$sum</code> and <code>$push</code>, then a reshaping <code>$project</code>) and A6 (payout readiness by country: <code>$group</code> with <code>$sum</code>, then a reshaping <code>$project</code>). Each comment says which requirements the pipeline must use and the rows it must return, in order. Slides: unit14_mongo_agg p13&ndash;16, 29&ndash;36.</p>
+  <p>Same idea with <code>nidhi_aggregate_pipelines.js</code>, run with <code>--aggs=C:\path\to\nidhi_aggregate_pipelines.js</code>. Start with A5 (count uploads at each pipeline stage: <code>$group</code> with <code>$sum</code> and <code>$push</code>, then a reshaping <code>$project</code>) and A6 (payout readiness by country: <code>$group</code> with <code>$sum</code>, then a reshaping <code>$project</code>). Each comment says which requirements the pipeline must use and the rows it must return, in order. Slides: unit14_mongo_agg p13&ndash;16, 29&ndash;36.</p>
 
   <h2 id="t5">T5: report back</h2>
   <p>Send Steve: your <code>.js</code> file(s), the pytest summary line from T2 and from your own runs, your MongoDB version, and a line for anything that failed, was unclear, or where you think a use case asks for something different from what its comment says.</p>
