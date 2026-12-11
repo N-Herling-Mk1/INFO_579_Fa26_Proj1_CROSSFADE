@@ -136,6 +136,7 @@ db.tracks.aggregate([ { $match: { _todo: "A7" } }, { $project: { _id: 1 } } ]); 
 // [** ALERT ** (Feature not a Bug) ** ALERT **]
 
 // =============================================================================
+// --------------------------- HELPER FUNCTION ---------------------------------  
 // DESIGNED TO FAIL: two pipelines kept for teaching, approved by the INFO 579 instructor.
 // These are NOT graded commands. They run on purpose: each one is wrapped in
 // designedToFail(), which runs it, catches the error MongoDB raises, and prints

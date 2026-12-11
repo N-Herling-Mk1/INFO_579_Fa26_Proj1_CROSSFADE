@@ -181,6 +181,7 @@ db.tracks.find(
   <details class="err" open><summary>Designed to fail: the labelled section at the end of <code>find_queries.js</code> (runs with the file and reports each error; approved by the instructor)</summary>
   <figure class="bug"><img src="../design/img/bug_vs_feature.png" alt="Cartoon: a plain bug labelled BUG beside the same bug in a suit labelled FEATURE"><figcaption>Feature, not a bug. These commands fail on purpose: each is wrapped in <code>designedToFail()</code>, which catches the error and prints <code>** [failure test - designed to fail] ** &lt;tag&gt; (&lt;use case&gt;): error &lt;code&gt; &hellip; (as expected)</code>. They are not graded commands.</figcaption></figure>
 <pre>// =============================================================================
+// --------------------------- HELPER FUNCTION --------------------------------- 
 // DESIGNED TO FAIL: two find queries kept for teaching, approved by the INFO 579 instructor.
 // These are NOT graded commands. They run on purpose: each one is wrapped in
 // designedToFail(), which runs it, catches the error MongoDB raises, and prints
@@ -200,6 +201,7 @@ function designedToFail(tag, useCase, expectedCode, run) {
   }
 }
 
+// ------------------- DESIGNED TO THROW ERROR --------------------
 // [EF1] UC-03 · DESIGNED TO FAIL (error 51091): raw user input in $regex
 // Use case P3-UC-15: Catalogue search with raw user input.
 // Expected: Error 51091: Regular expression is invalid: missing closing parenthesis.
@@ -213,6 +215,7 @@ designedToFail("EF1", "P3-UC-15", 51091, () =&gt;
   )
 );
 
+// ------------------- DESIGNED TO THROW ERROR --------------------
 // [EF2] UC-09 · DESIGNED TO FAIL (error 51246): positional $ with no array condition
 // Use case P3-UC-16: Show a recording's matching score without matching on the array.
 // Expected: Error 51246: positional operator '.$' couldn't find a matching element in the
@@ -458,6 +461,7 @@ db.tracks.aggregate([
   <details class="err" open><summary>Designed to fail: the labelled section at the end of <code>aggregate_pipelines.js</code> (runs with the file and reports each error; approved by the instructor)</summary>
   <figure class="bug"><img src="../design/img/bug_vs_feature.png" alt="Cartoon: a plain bug labelled BUG beside the same bug in a suit labelled FEATURE"><figcaption>Feature, not a bug. These commands fail on purpose: each is wrapped in <code>designedToFail()</code>, which catches the error and prints <code>** [failure test - designed to fail] ** &lt;tag&gt; (&lt;use case&gt;): error &lt;code&gt; &hellip; (as expected)</code>. They are not graded commands.</figcaption></figure>
 <pre>// =============================================================================
+// --------------------------- HELPER FUNCTION ---------------------------------  
 // DESIGNED TO FAIL: two pipelines kept for teaching, approved by the INFO 579 instructor.
 // These are NOT graded commands. They run on purpose: each one is wrapped in
 // designedToFail(), which runs it, catches the error MongoDB raises, and prints

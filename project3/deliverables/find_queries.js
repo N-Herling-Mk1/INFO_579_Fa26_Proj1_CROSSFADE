@@ -139,6 +139,7 @@ db.tracks.find(
 // [** ALERT ** (Feature not a Bug) ** ALERT **]
 
 // =============================================================================
+// --------------------------- HELPER FUNCTION --------------------------------- 
 // DESIGNED TO FAIL: two find queries kept for teaching, approved by the INFO 579 instructor.
 // These are NOT graded commands. They run on purpose: each one is wrapped in
 // designedToFail(), which runs it, catches the error MongoDB raises, and prints
@@ -158,6 +159,7 @@ function designedToFail(tag, useCase, expectedCode, run) {
   }
 }
 
+// ------------------- DESIGNED TO THROW ERROR --------------------
 // [EF1] UC-03 · DESIGNED TO FAIL (error 51091): raw user input in $regex
 // Use case P3-UC-15: Catalogue search with raw user input.
 // Expected: Error 51091: Regular expression is invalid: missing closing parenthesis.
@@ -171,6 +173,7 @@ designedToFail("EF1", "P3-UC-15", 51091, () =>
   )
 );
 
+// ------------------- DESIGNED TO THROW ERROR --------------------
 // [EF2] UC-09 · DESIGNED TO FAIL (error 51246): positional $ with no array condition
 // Use case P3-UC-16: Show a recording's matching score without matching on the array.
 // Expected: Error 51246: positional operator '.$' couldn't find a matching element in the
