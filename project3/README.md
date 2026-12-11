@@ -28,8 +28,12 @@ data/              p3_use_cases.json: the use cases, single source for the use-c
 tests/             pytest suite (150 tests, see tests/README.md) + p3_test_kit.zip (tests and every input, flat)
 local_run/         p3_local_run.zip (submission zip + test kit + run_local.ps1 + show.js + print_db.js + compare_runs.ps1 + RUN_LOCAL.md): run everything on a fresh machine;
                    run_local.ps1 -Log / -Show / -PrintDb / -Only finds|aggs|fails|collection|none; compare_runs.ps1 checks two -Log runs
+<<<<<<< HEAD
 nidhi/             partner kit: NIDHI_RUN_INSTRUCTIONS.txt (Windows 11 run + send-results steps), NIDHI_TODO.md,
                    nidhi_find_queries.js, nidhi_aggregate_pipelines.js, nidhi_kit.zip
+=======
+nidhi/             partner starter kit: NIDHI_TODO.md, nidhi_find_queries.js, nidhi_aggregate_pipelines.js, nidhi_kit.zip
+>>>>>>> b377f19699642b48dfcba3b64609579a30110970
 bson/              collection.bson: the same 15 documents as binary BSON (companion, not graded)
 brief/             info579_project03.pdf
 design/            aggregate-boundary diagrams (dark, light), example document (track 4818), images

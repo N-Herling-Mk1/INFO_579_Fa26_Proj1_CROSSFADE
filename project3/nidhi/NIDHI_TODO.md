@@ -16,8 +16,11 @@ Two jobs: (1) run the project and its tests on your own laptop, as a second, ind
 
 ## T2: run the suite as shipped, and send the results
 
+<<<<<<< HEAD
 Full step-by-step version, including installs and troubleshooting: `NIDHI_RUN_INSTRUCTIONS.txt` (in this kit, and on the page). Short version:
 
+=======
+>>>>>>> b377f19699642b48dfcba3b64609579a30110970
 Use the run-it-locally bundle (the button on the Project 3 overview page), in an empty folder:
 
 ```powershell

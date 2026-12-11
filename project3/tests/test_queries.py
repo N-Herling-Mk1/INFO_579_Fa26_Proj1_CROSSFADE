@@ -48,8 +48,9 @@ def pair(data, kind, tag):
     return d["cmds"][i], d["calls"][i]
 
 
+# Dec 11, 2026: 7 find queries and 7 pipelines, the top of the brief's 5-7 range.
 FIND_TAGS = [f"F{i}" for i in range(1, 8)]
-AGG_TAGS = [f"A{i}" for i in range(1, 7)]
+AGG_TAGS = [f"A{i}" for i in range(1, 8)]
 
 
 # ----------------------------------------------------------------------------- find

@@ -178,23 +178,24 @@ def find_answers(docs):
     A["F2"] = [project(d, ["title", "artist.stage_name", "scores.$"], first_score(d, f2))
                for d in docs if first_score(d, f2)]
 
-    f3 = lambda s: s["top_genre"]["name"] == "jazz" and any(
-        p["genre"]["name"] == "hiphop" and p["probability"] >= D("0.25") for p in s["probabilities"])
-    A["F3"] = [project(d, ["title", "artist.stage_name", "release_date"]) for d in docs if first_score(d, f3)]
-
-    A["F4"] = [project(d, ["title", "artist.artist_id", "artist.stage_name", "artist.country", "artist.payout_rate"])
+    A["F3"] = [project(d, ["title", "artist.artist_id", "artist.stage_name", "artist.country", "artist.payout_rate"])
                for d in docs if d["artist"]["verified"] is True and d["artist"]["country"] in ("GB", "DE")]
 
-    A["F5"] = [project(d, ["title", "artist.stage_name", "release_date"]) for d in docs
+    A["F4"] = [project(d, ["title", "artist.stage_name", "release_date"]) for d in docs
                if not (d["ingest_status"] == "rejected" or d["ingest_status"] == "awaiting scoring"
                        or d["artist"]["verified"] is False)]
 
-    A["F6"] = [project(d, ["title", "artist.stage_name", "ingest_status", "release_date"]) for d in docs
-               if len(d["scores"]) == 0 and d["ingest_status"] != "rejected"]
-
     cut = datetime(2026, 4, 1, tzinfo=timezone.utc)
-    f7 = lambda s: s["model"]["version_label"] == RRM and s["scored_on"] < cut
-    A["F7"] = [project(d, ["title", "scores.$"], first_score(d, f7)) for d in docs if first_score(d, f7)]
+    f5 = lambda s: s["model"]["version_label"] == RRM and s["scored_on"] < cut
+    A["F5"] = [project(d, ["title", "scores.$"], first_score(d, f5)) for d in docs if first_score(d, f5)]
+
+    A["F6"] = [project(d, ["title", "release_date", "duration", "ingest_status", "artist.stage_name"])
+               for d in docs if d["artist"]["artist_id"] == 1048]
+
+    A["F7"] = [{"_id": d["_id"], "title": d["title"], "artist": {"stage_name": d["artist"]["stage_name"]},
+                "scores": [{"model": {"version_label": s["model"]["version_label"]}} for s in d["scores"]]}
+               for d in docs if d["ingest_status"] == "scored"
+               and not any(s["model"]["version_label"] == RRM for s in d["scores"])]
     return A
 
 
@@ -218,17 +219,7 @@ def agg_answers(docs):
                      "mean_entropy": r4(mean(s["posterior_entropy"] for s in ss))})
     A["A1"] = sorted(rows, key=lambda r: (-r["holdout_accuracy"], r["_id"]))
 
-    # A2 genre shelves under the production model
-    prod = sorted(((d, s) for d, s in scores if s["model"]["version_label"] == RRM),
-                  key=lambda x: -x[1]["top_probability"])
-    shelves = OrderedDict()
-    for d, s in prod:
-        shelves.setdefault(s["top_genre"]["name"], []).append(
-            {"track_id": d["_id"], "title": d["title"], "top_probability": s["top_probability"]})
-    A["A2"] = sorted(({"_id": g, "recordings": recs, "shelf_size": len(recs)} for g, recs in shelves.items()),
-                     key=lambda r: (-r["shelf_size"], r["_id"]))
-
-    # A3 fingerprint chips
+    # A2 fingerprint chips (equal entropies ordered by track id)
     rows = []
     for d, s in scores:
         if s["model"]["version_label"] != RRM:
@@ -236,9 +227,9 @@ def agg_answers(docs):
         chips = sorted(({"genre": p["genre"]["name"], "probability": p["probability"]}
                         for p in s["probabilities"] if p["probability"] >= D("0.10")), key=lambda c: -c["probability"])
         rows.append({"track_id": d["_id"], "title": d["title"], "posterior_entropy": s["posterior_entropy"], "chips": chips})
-    A["A3"] = sorted(rows, key=lambda r: -r["posterior_entropy"])
+    A["A2"] = sorted(rows, key=lambda r: (-r["posterior_entropy"], r["track_id"]))
 
-    # A4 artist-facing card
+    # A3 artist-facing card
     rows = []
     for d in docs:
         if d["ingest_status"] != "scored":
@@ -250,32 +241,51 @@ def agg_answers(docs):
                      "models_scored": len(d["scores"]),
                      "production_verdict": None if ps is None else
                      {"genre": ps["top_genre"]["name"], "confidence": ps["top_probability"]}})
-    A["A4"] = sorted(rows, key=lambda r: (r["card"]["artist"], r["card"]["track"]))
+    A["A3"] = sorted(rows, key=lambda r: (r["card"]["artist"], r["card"]["track"]))
 
-    # A5 review queue: models disagree on top genre
-    rows = []
-    for d in docs:
-        tops = {s["top_genre"]["name"] for s in d["scores"]}
-        if len(tops) > 1:
-            divs = [s["model_divergence"] for s in d["scores"] if s["model_divergence"] is not None]
-            rows.append({"_id": d["_id"], "title": d["title"], "top_genres": sorted(tops),
-                         "models": [s["model"]["version_label"] for s in d["scores"]],
-                         "max_divergence": max(divs) if divs else None})
-    A["A5"] = sorted(rows, key=lambda r: -(r["max_divergence"] or D(-1)))
-
-    # A6 artists between genres
-    art = OrderedDict()
+    # A4 station blend suggestions: each score's two strongest genres, as a sorted pair
+    pairs = OrderedDict()
     for d, s in scores:
-        art.setdefault(d["artist"]["artist_id"], (d["artist"], [], set()))
-        art[d["artist"]["artist_id"]][1].append(s["posterior_entropy"])
-        art[d["artist"]["artist_id"]][2].add(d["title"])
-    rows = [{"artist": {"artist_id": a["artist_id"], "stage_name": a["stage_name"]},
-             "payout": {"verified": a["verified"], "rate_per_stream": a["payout_rate"]},
-             "between_genres": {"mean_entropy": r4(mean(es)), "scores": len(es)},
-             "catalogue": sorted(ts)} for a, es, ts in art.values()]
-    A["A6"] = sorted(rows, key=lambda r: -r["between_genres"]["mean_entropy"])
+        top2 = sorted(s["probabilities"], key=lambda p: -p["probability"])[:2]
+        blend = " + ".join(sorted(p["genre"]["name"] for p in top2))
+        recs, votes = pairs.setdefault(blend, (set(), [0]))
+        recs.add(d["title"]); votes[0] += 1
+    A["A4"] = sorted(({"blend": b, "station_size": len(r), "model_votes": v[0], "recordings": sorted(r)}
+                      for b, (r, v) in pairs.items()),
+                     key=lambda r: (-r["station_size"], -r["model_votes"], r["blend"]))
+
+    # A5 upload pipeline dashboard
+    stages = OrderedDict()
+    for d in sorted(docs, key=lambda d: (d["release_date"], d["_id"])):
+        st = stages.setdefault(d["ingest_status"], {"titles": [], "artists": set()})
+        st["titles"].append(d["title"]); st["artists"].add(d["artist"]["stage_name"])
+    A["A5"] = sorted(({"stage": k, "recordings": len(v["titles"]), "titles": v["titles"], "artists": sorted(v["artists"])}
+                      for k, v in stages.items()), key=lambda r: (-r["recordings"], r["stage"]))
+
+    # A6 payout readiness by country
+    ctry = OrderedDict()
+    for d in docs:
+        c = ctry.setdefault(d["artist"]["country"] or "(none)", {"artists": set(), "payable": 0, "held": 0})
+        c["artists"].add(d["artist"]["stage_name"])
+        c["payable" if d["artist"]["verified"] else "held"] += 1
+    A["A6"] = sorted(({"country": k, "artists": sorted(v["artists"]),
+                       "recordings": {"payable": v["payable"], "held": v["held"]}} for k, v in ctry.items()),
+                     key=lambda r: (-r["recordings"]["held"], r["country"]))
+
+    # A7 recordings bucketed by their largest model divergence
+    bounds = [D("0"), D("0.02"), D("0.04"), D("0.06"), D("1")]
+    per = []
+    for d in docs:
+        divs = [s["model_divergence"] for s in d["scores"] if s["model_divergence"] is not None]
+        if divs:
+            per.append((max(divs), d["_id"], d["title"]))
+    buckets = OrderedDict()
+    for mx, _, title in sorted(per):
+        lo = next(b for b, hi in zip(bounds, bounds[1:]) if b <= mx < hi)
+        buckets.setdefault(lo, []).append(title)
+    A["A7"] = [{"_id": lo, "recordings": len(t), "titles": t} for lo, t in buckets.items()]
     return A
 
 
 # Fields whose order MongoDB does not define ($addToSet): compared as sorted lists.
-UNORDERED_FIELDS = {"A5": ["top_genres"]}
+UNORDERED_FIELDS = {}

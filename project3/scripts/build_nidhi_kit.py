@@ -5,7 +5,11 @@
 Reads the graded query files and writes, in project3/nidhi/:
     nidhi_find_queries.js          find_queries.js with every graded command's code replaced by a STUB
     nidhi_aggregate_pipelines.js   aggregate_pipelines.js, same treatment (stretch task)
+<<<<<<< HEAD
     nidhi_kit.zip                  the two starters + NIDHI_TODO.md + NIDHI_RUN_INSTRUCTIONS.txt
+=======
+    nidhi_kit.zip                  the two starters + NIDHI_TODO.md
+>>>>>>> b377f19699642b48dfcba3b64609579a30110970
 
 What is kept, word for word: the file header, every command's comment block (tag, Project 1 use cases,
 brief requirements, Project 3 use case, business need, input, expected result) and the designed-to-fail
@@ -28,7 +32,10 @@ SRC = {"find": P3 / "deliverables" / "find_queries.js", "agg": P3 / "deliverable
 OUT = P3 / "nidhi"
 DST = {"find": OUT / "nidhi_find_queries.js", "agg": OUT / "nidhi_aggregate_pipelines.js"}
 TODO_MD = OUT / "NIDHI_TODO.md"
+<<<<<<< HEAD
 RUN_TXT = OUT / "NIDHI_RUN_INSTRUCTIONS.txt"      # written by hand: complete Windows 11 steps for T1-T2 and T5
+=======
+>>>>>>> b377f19699642b48dfcba3b64609579a30110970
 ZIP = OUT / "nidhi_kit.zip"
 TAG_RE = re.compile(r"^//\s*\[([FA]\d+)\]")          # graded commands only (EF#/EA# are in the designed-to-fail section)
 ZIP_DATE = (2026, 12, 11, 0, 0, 0)                   # fixed, so rebuilding unchanged files gives the same zip
@@ -92,6 +99,7 @@ def main():
         print(f"      stubbed {len(tags)} commands: {' '.join(tags)}", flush=True)
         if len(tags) not in range(5, 8):
             sys.exit(f"ERROR: expected 5-7 graded commands in {SRC[kind].name}, found {len(tags)}")
+<<<<<<< HEAD
     print(f"[3/{steps}] checking {TODO_MD.relative_to(ROOT)} and {RUN_TXT.name}", flush=True)
     for p in (TODO_MD, RUN_TXT):
         if not p.is_file():
@@ -99,6 +107,14 @@ def main():
     print(f"[4/{steps}] writing {ZIP.relative_to(ROOT)}", flush=True)
     with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED) as z:
         for p in (DST["find"], DST["agg"], TODO_MD, RUN_TXT):
+=======
+    print(f"[3/{steps}] checking {TODO_MD.relative_to(ROOT)}", flush=True)
+    if not TODO_MD.is_file():
+        sys.exit(f"ERROR: {TODO_MD} is missing (it is written by hand)")
+    print(f"[4/{steps}] writing {ZIP.relative_to(ROOT)}", flush=True)
+    with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED) as z:
+        for p in (DST["find"], DST["agg"], TODO_MD):
+>>>>>>> b377f19699642b48dfcba3b64609579a30110970
             info = zipfile.ZipInfo(f"nidhi_kit/{p.name}", ZIP_DATE)
             info.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(info, p.read_bytes())

@@ -40,7 +40,7 @@
     <tbody>
       <tr><td><code>GET /api/p3/health</code></td><td>Mongo ping and version, mongosh version, document count in <code>crossfade.tracks</code></td></tr>
       <tr><td><code>POST /api/p3/reset</code></td><td>Drop <code>crossfade</code>, run <code>collection_creation.js</code></td></tr>
-      <tr><td><code>GET /api/p3/commands</code></td><td>F1&ndash;F7 and A1&ndash;A6 parsed from the deliverables: tag, use cases, requirements, comment, code</td></tr>
+      <tr><td><code>GET /api/p3/commands</code></td><td>F1&ndash;F7 and A1&ndash;A7 parsed from the deliverables: tag, use cases, requirements, comment, code</td></tr>
       <tr><td><code>POST /api/p3/run/&lt;tag&gt;</code></td><td>Run the real file through <code>tests/capture.js</code>; return the result documents, time taken, the oracle's expected answer and whether they match</td></tr>
     </tbody>
   </table>
@@ -64,7 +64,7 @@
       <tr><td><code>deliverables/collection.pdf</code></td><td>Task 1: the boundary paragraph</td><td class="dl"><a href="../deliverables/collection.pdf" download>download</a></td></tr>
       <tr><td><code>deliverables/collection_creation.js</code></td><td>Task 2: <code>$jsonSchema</code> validator, <code>insertMany</code>, 3 indexes</td><td class="dl"><a href="../deliverables/collection_creation.js" download>download</a></td></tr>
       <tr><td><code>deliverables/find_queries.js</code></td><td>Task 3: F1&ndash;F7</td><td class="dl"><a href="../deliverables/find_queries.js" download>download</a></td></tr>
-      <tr><td><code>deliverables/aggregate_pipelines.js</code></td><td>Task 4: A1&ndash;A6</td><td class="dl"><a href="../deliverables/aggregate_pipelines.js" download>download</a></td></tr>
+      <tr><td><code>deliverables/aggregate_pipelines.js</code></td><td>Task 4: A1&ndash;A7</td><td class="dl"><a href="../deliverables/aggregate_pipelines.js" download>download</a></td></tr>
       <tr><td><code>scripts/build_collection.py</code></td><td>Writes <code>collection.json</code> and <code>collection_creation.js</code> from the same Project 1 rows</td><td class="dl"><a href="../scripts/build_collection.py" download>download</a></td></tr>
       <tr><td><code>scripts/build_collection_pdf.py</code></td><td>Writes <code>collection.pdf</code></td><td class="dl"><a href="../scripts/build_collection_pdf.py" download>download</a></td></tr>
       <tr><td><code>tests/capture.js</code></td><td>mongosh shim: records each <code>find</code>/<code>aggregate</code> with its result. <b>Reused by the console.</b></td><td class="dl"><a href="../tests/capture.js" download>download</a></td></tr>
