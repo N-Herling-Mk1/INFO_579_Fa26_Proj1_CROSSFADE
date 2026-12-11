@@ -25,8 +25,9 @@ REQ = {"1": {"a": "$regex", "b": "$elemMatch", "c": "embedded documents", "d": "
 
 BUGFIG = ('  <figure class="bug"><img src="../design/img/bug_vs_feature.png" alt="Cartoon: a plain bug labelled BUG '
           'beside the same bug in a suit labelled FEATURE"><figcaption>Feature, not a bug. These commands fail on purpose: '
-          'each is wrapped in <code>designedToFail()</code>, which catches the error and prints '
-          '<code>** [failure test - designed to fail] ** &lt;tag&gt; (&lt;use case&gt;): error &lt;code&gt; &hellip; (as expected)</code>. '
+          'each is wrapped in <code>designedToFail()</code>, which catches the error and prints a three-line block: '
+          '<code>** [failure test - designed to fail] **</code>, <code>(error code)===&gt;&lt;tag&gt; (&lt;use case&gt;): error &lt;code&gt;</code>, '
+          '<code>(error status)==&gt;(as expected): &lt;message&gt;</code>. '
           'They are not graded commands.</figcaption></figure>')
 
 

@@ -126,7 +126,7 @@
       <tr><td class="c"><span class="dot err"></span></td><td><code>aggregate_pipelines.js</code></td><td><a href="#P3-UC-17">P3-UC-17</a> (EA1), <a href="#P3-UC-18">P3-UC-18</a> (EA2)</td></tr>
     </tbody>
   </table>
-  <p class="note">The four error cases sit in a labelled section at the end of <code>find_queries.js</code> and <code>aggregate_pipelines.js</code>. They run with the file: each is wrapped in <code>designedToFail()</code>, which catches the error and prints <code>** [failure test - designed to fail] ** &lt;tag&gt; (&lt;use case&gt;): error &lt;code&gt; &hellip; (as expected)</code>, so the script carries on and the graded commands are unaffected. Approved by the INFO 579 instructor, provided they are explicitly labelled.</p>
+  <p class="note">The four error cases sit in a labelled section at the end of <code>find_queries.js</code> and <code>aggregate_pipelines.js</code>. They run with the file: each is wrapped in <code>designedToFail()</code>, which catches the error and prints a three-line block (<code>** [failure test - designed to fail] **</code>, then <code>(error code)===&gt;&lt;tag&gt; (&lt;use case&gt;): error &lt;code&gt;</code>, then <code>(error status)==&gt;(as expected): &lt;message&gt;</code>), so the script carries on and the graded commands are unaffected. Approved by the INFO 579 instructor, provided they are explicitly labelled.</p>
 
   <h2>Use cases for queries (requirements 1a&ndash;1e)</h2>
   <article class="uc" id="P3-UC-01">

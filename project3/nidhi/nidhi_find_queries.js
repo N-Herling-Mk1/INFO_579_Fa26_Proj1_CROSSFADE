@@ -24,8 +24,8 @@
 //
 // The section at the end runs two examples designed to fail (approved by the INFO 579
 // instructor, explicitly labelled). Each runs inside designedToFail(), which catches the
-// error and prints a line starting "** [failure test - designed to fail] **" with the error
-// code; the graded commands above are not affected:
+// error and prints a three-line block headed "** [failure test - designed to fail] **"
+// with the error code and status; the graded commands above are not affected:
 //   EF1  P3-UC-15  Catalogue search with raw user input  [designed to fail]
 //   EF2  P3-UC-16  Show a recording's matching score without matching on the array  [designed to fail]
 //
@@ -131,20 +131,28 @@ db.tracks.find({ _todo: "F7" }, { _id: 1 });   // STUB: matches no document
 // DESIGNED TO FAIL: two find queries kept for teaching, approved by the INFO 579 instructor.
 // These are NOT graded commands. They run on purpose: each one is wrapped in
 // designedToFail(), which runs it, catches the error MongoDB raises, and prints
-//   ** [failure test - designed to fail] ** <tag> (<use case>): error <code> ... (as expected)
-// If one ever runs WITHOUT an error, or raises a different code, the line says UNEXPECTED.
+//   ** [failure test - designed to fail] **
+//   (error code)===><tag> (<use case>): error <code> <codeName>
+//   (error status)==>(as expected): <MongoDB's error message>
+// If one ever runs WITHOUT an error, or raises a different code, the status says UNEXPECTED.
 // The script carries on either way, so the graded commands above are never affected.
 // =============================================================================
 function designedToFail(tag, useCase, expectedCode, run) {
-  const label = `** [failure test - designed to fail] ** ${tag} (${useCase})`;
+  const header = "** [failure test - designed to fail] **";
+  let code, status;
   try {
     let r = run();
     if (r && typeof r.toArray === "function") r = r.toArray();   // a cursor only runs when it is read
-    print(`${label}: UNEXPECTED, it ran without an error (expected error ${expectedCode})`);
+    code   = `${tag} (${useCase}): no error`;
+    status = `(UNEXPECTED, expected error ${expectedCode}): it ran without an error`;
   } catch (e) {
     const verdict = e.code === expectedCode ? "as expected" : `UNEXPECTED, expected error ${expectedCode}`;
-    print(`${label}: error ${e.code} ${e.codeName || ""} (${verdict}): ${e.message}`);
+    code   = `${tag} (${useCase}): error ${e.code} ${e.codeName || ""}`.trimEnd();
+    status = `(${verdict}): ${e.message}`;
   }
+  print(header);
+  print(`(error code)===>${code}`);
+  print(`(error status)==>${status}`);
 }
 
 // ------------------- DESIGNED TO THROW ERROR --------------------

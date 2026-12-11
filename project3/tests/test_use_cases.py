@@ -13,8 +13,11 @@
   errors       each designed-to-fail example sits in the file's labelled designed-to-fail section, exactly
                as the use case writes it, wrapped in designedToFail("<tag>", "<use case>", <code>, ...);
                running it on its own raises the error code the use case states; and running the whole file
-               prints "** [failure test - designed to fail] ** <tag> (<use case>): error <code> ... (as expected)"
-               for it, while the graded commands still run clean (one captured call each).
+               prints its three-line block for it:
+                   ** [failure test - designed to fail] **
+                   (error code)===><tag> (<use case>): error <code> <codeName>
+                   (error status)==>(as expected): <MongoDB's message>
+               while the graded commands still run clean (one captured call each).
 
 Run:  python -m pytest project3/tests/test_use_cases.py -v      (repo root)
 """
@@ -158,12 +161,20 @@ def test_error_example_in_file(run, u):
     assert executable(u["code"]) not in executable(text[: len(text) - len(errs)]), "must not sit among the graded commands"
 
 
+CODE_TAG, STATUS_TAG = "(error code)===>", "(error status)==>"
+
+
 @pytest.mark.parametrize("u", ERRS, ids=[u["id"] for u in ERRS])
 def test_error_example_reported_when_file_runs(run, u):
-    out = run[file_key(u)]["stdout"]
-    lines = [l for l in out.splitlines() if l.startswith(f"{FAIL_LABEL} {u['tag']} ({u['id']})")]
-    assert len(lines) == 1, f"expected one '{FAIL_LABEL} {u['tag']}' line when the file runs, got {lines}\n{out}"
-    assert f": error {u['expect']['error_code']} " in lines[0] and "(as expected)" in lines[0], lines[0]
+    lines = [l.rstrip() for l in run[file_key(u)]["stdout"].splitlines()]
+    hits = [i for i, l in enumerate(lines) if l.startswith(f"{CODE_TAG}{u['tag']} ({u['id']}):")]
+    assert len(hits) == 1, f"expected one '{CODE_TAG}{u['tag']} ({u['id']})' line when the file runs, got {len(hits)}\n" + "\n".join(lines)
+    i = hits[0]
+    assert i > 0 and lines[i - 1] == FAIL_LABEL, f"the line before must be the header {FAIL_LABEL!r}, got {lines[i - 1]!r}"
+    assert i + 1 < len(lines) and lines[i + 1].startswith(STATUS_TAG), f"the line after must start with {STATUS_TAG!r}"
+    code = u["expect"]["error_code"]
+    assert re.fullmatch(rf"{re.escape(CODE_TAG + u['tag'])} \({u['id']}\): error {code}( \S+)?", lines[i]), lines[i]
+    assert lines[i + 1].startswith(f"{STATUS_TAG}(as expected): "), lines[i + 1]
 
 
 @pytest.mark.parametrize("u", ERRS, ids=[u["id"] for u in ERRS])

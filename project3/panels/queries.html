@@ -179,26 +179,34 @@ db.tracks.find(
 );</pre>
   </div>
   <details class="err" open><summary>Designed to fail: the labelled section at the end of <code>find_queries.js</code> (runs with the file and reports each error; approved by the instructor)</summary>
-  <figure class="bug"><img src="../design/img/bug_vs_feature.png" alt="Cartoon: a plain bug labelled BUG beside the same bug in a suit labelled FEATURE"><figcaption>Feature, not a bug. These commands fail on purpose: each is wrapped in <code>designedToFail()</code>, which catches the error and prints <code>** [failure test - designed to fail] ** &lt;tag&gt; (&lt;use case&gt;): error &lt;code&gt; &hellip; (as expected)</code>. They are not graded commands.</figcaption></figure>
+  <figure class="bug"><img src="../design/img/bug_vs_feature.png" alt="Cartoon: a plain bug labelled BUG beside the same bug in a suit labelled FEATURE"><figcaption>Feature, not a bug. These commands fail on purpose: each is wrapped in <code>designedToFail()</code>, which catches the error and prints a three-line block: <code>** [failure test - designed to fail] **</code>, <code>(error code)===&gt;&lt;tag&gt; (&lt;use case&gt;): error &lt;code&gt;</code>, <code>(error status)==&gt;(as expected): &lt;message&gt;</code>. They are not graded commands.</figcaption></figure>
 <pre>// =============================================================================
 // --------------------------- HELPER FUNCTION --------------------------------- 
 // DESIGNED TO FAIL: two find queries kept for teaching, approved by the INFO 579 instructor.
 // These are NOT graded commands. They run on purpose: each one is wrapped in
 // designedToFail(), which runs it, catches the error MongoDB raises, and prints
-//   ** [failure test - designed to fail] ** &lt;tag&gt; (&lt;use case&gt;): error &lt;code&gt; ... (as expected)
-// If one ever runs WITHOUT an error, or raises a different code, the line says UNEXPECTED.
+//   ** [failure test - designed to fail] **
+//   (error code)===&gt;&lt;tag&gt; (&lt;use case&gt;): error &lt;code&gt; &lt;codeName&gt;
+//   (error status)==&gt;(as expected): &lt;MongoDB's error message&gt;
+// If one ever runs WITHOUT an error, or raises a different code, the status says UNEXPECTED.
 // The script carries on either way, so the graded commands above are never affected.
 // =============================================================================
 function designedToFail(tag, useCase, expectedCode, run) {
-  const label = `** [failure test - designed to fail] ** ${tag} (${useCase})`;
+  const header = "** [failure test - designed to fail] **";
+  let code, status;
   try {
     let r = run();
     if (r &amp;&amp; typeof r.toArray === "function") r = r.toArray();   // a cursor only runs when it is read
-    print(`${label}: UNEXPECTED, it ran without an error (expected error ${expectedCode})`);
+    code   = `${tag} (${useCase}): no error`;
+    status = `(UNEXPECTED, expected error ${expectedCode}): it ran without an error`;
   } catch (e) {
     const verdict = e.code === expectedCode ? "as expected" : `UNEXPECTED, expected error ${expectedCode}`;
-    print(`${label}: error ${e.code} ${e.codeName || ""} (${verdict}): ${e.message}`);
+    code   = `${tag} (${useCase}): error ${e.code} ${e.codeName || ""}`.trimEnd();
+    status = `(${verdict}): ${e.message}`;
   }
+  print(header);
+  print(`(error code)===&gt;${code}`);
+  print(`(error status)==&gt;${status}`);
 }
 
 // ------------------- DESIGNED TO THROW ERROR --------------------
@@ -459,26 +467,34 @@ db.tracks.aggregate([
 ]);</pre>
   </div>
   <details class="err" open><summary>Designed to fail: the labelled section at the end of <code>aggregate_pipelines.js</code> (runs with the file and reports each error; approved by the instructor)</summary>
-  <figure class="bug"><img src="../design/img/bug_vs_feature.png" alt="Cartoon: a plain bug labelled BUG beside the same bug in a suit labelled FEATURE"><figcaption>Feature, not a bug. These commands fail on purpose: each is wrapped in <code>designedToFail()</code>, which catches the error and prints <code>** [failure test - designed to fail] ** &lt;tag&gt; (&lt;use case&gt;): error &lt;code&gt; &hellip; (as expected)</code>. They are not graded commands.</figcaption></figure>
+  <figure class="bug"><img src="../design/img/bug_vs_feature.png" alt="Cartoon: a plain bug labelled BUG beside the same bug in a suit labelled FEATURE"><figcaption>Feature, not a bug. These commands fail on purpose: each is wrapped in <code>designedToFail()</code>, which catches the error and prints a three-line block: <code>** [failure test - designed to fail] **</code>, <code>(error code)===&gt;&lt;tag&gt; (&lt;use case&gt;): error &lt;code&gt;</code>, <code>(error status)==&gt;(as expected): &lt;message&gt;</code>. They are not graded commands.</figcaption></figure>
 <pre>// =============================================================================
 // --------------------------- HELPER FUNCTION ---------------------------------  
 // DESIGNED TO FAIL: two pipelines kept for teaching, approved by the INFO 579 instructor.
 // These are NOT graded commands. They run on purpose: each one is wrapped in
 // designedToFail(), which runs it, catches the error MongoDB raises, and prints
-//   ** [failure test - designed to fail] ** &lt;tag&gt; (&lt;use case&gt;): error &lt;code&gt; ... (as expected)
-// If one ever runs WITHOUT an error, or raises a different code, the line says UNEXPECTED.
+//   ** [failure test - designed to fail] **
+//   (error code)===&gt;&lt;tag&gt; (&lt;use case&gt;): error &lt;code&gt; &lt;codeName&gt;
+//   (error status)==&gt;(as expected): &lt;MongoDB's error message&gt;
+// If one ever runs WITHOUT an error, or raises a different code, the status says UNEXPECTED.
 // The script carries on either way, so the graded commands above are never affected.
 // =============================================================================
 function designedToFail(tag, useCase, expectedCode, run) {
-  const label = `** [failure test - designed to fail] ** ${tag} (${useCase})`;
+  const header = "** [failure test - designed to fail] **";
+  let code, status;
   try {
     let r = run();
     if (r &amp;&amp; typeof r.toArray === "function") r = r.toArray();   // a cursor only runs when it is read
-    print(`${label}: UNEXPECTED, it ran without an error (expected error ${expectedCode})`);
+    code   = `${tag} (${useCase}): no error`;
+    status = `(UNEXPECTED, expected error ${expectedCode}): it ran without an error`;
   } catch (e) {
     const verdict = e.code === expectedCode ? "as expected" : `UNEXPECTED, expected error ${expectedCode}`;
-    print(`${label}: error ${e.code} ${e.codeName || ""} (${verdict}): ${e.message}`);
+    code   = `${tag} (${useCase}): error ${e.code} ${e.codeName || ""}`.trimEnd();
+    status = `(${verdict}): ${e.message}`;
   }
+  print(header);
+  print(`(error code)===&gt;${code}`);
+  print(`(error status)==&gt;${status}`);
 }
 
 // [EA1] UC-08 · DESIGNED TO FAIL (error 15955): $group without _id

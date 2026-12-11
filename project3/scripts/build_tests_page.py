@@ -127,10 +127,10 @@ DESCR = {
                                    "exactly as the use case writes it, wrapped in designedToFail(tag, use case, code, ...), "
                                    "names its use case, and does not sit among the graded commands.",
                                    "an error example missing, edited, unlabelled, or mixed into the graded commands"),
-    "test_error_example_reported_when_file_runs": ("Running the whole file prints one line "
-                                                   "\"** [failure test - designed to fail] ** <tag> (<use case>): error "
-                                                   "<code> ... (as expected)\" per example, while the graded commands "
-                                                   "still run clean.",
+    "test_error_example_reported_when_file_runs": ("Running the whole file prints one three-line block per example: "
+                                                   "\"** [failure test - designed to fail] **\", then \"(error code)===>"
+                                                   "<tag> (<use case>): error <code> <codeName>\", then \"(error status)==>"
+                                                   "(as expected): <message>\", while the graded commands still run clean.",
                                                    "an error example that stops the script, stays silent, or fails "
                                                    "with another code"),
     "test_error_example_raises": ("Run on its own, each designed-to-fail example raises the MongoDB error code its "

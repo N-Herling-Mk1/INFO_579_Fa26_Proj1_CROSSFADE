@@ -22,8 +22,8 @@
 //
 // The section at the end runs two examples designed to fail (approved by the INFO 579
 // instructor, explicitly labelled). Each runs inside designedToFail(), which catches the
-// error and prints a line starting "** [failure test - designed to fail] **" with the error
-// code; the graded commands above are not affected:
+// error and prints a three-line block headed "** [failure test - designed to fail] **"
+// with the error code and status; the graded commands above are not affected:
 //   EA1  P3-UC-17  Model-version report without a grouping key  [designed to fail]
 //   EA2  P3-UC-18  Scoring cost per model run, including unscored uploads  [designed to fail]
 //
@@ -228,20 +228,28 @@ db.tracks.aggregate([
 // DESIGNED TO FAIL: two pipelines kept for teaching, approved by the INFO 579 instructor.
 // These are NOT graded commands. They run on purpose: each one is wrapped in
 // designedToFail(), which runs it, catches the error MongoDB raises, and prints
-//   ** [failure test - designed to fail] ** <tag> (<use case>): error <code> ... (as expected)
-// If one ever runs WITHOUT an error, or raises a different code, the line says UNEXPECTED.
+//   ** [failure test - designed to fail] **
+//   (error code)===><tag> (<use case>): error <code> <codeName>
+//   (error status)==>(as expected): <MongoDB's error message>
+// If one ever runs WITHOUT an error, or raises a different code, the status says UNEXPECTED.
 // The script carries on either way, so the graded commands above are never affected.
 // =============================================================================
 function designedToFail(tag, useCase, expectedCode, run) {
-  const label = `** [failure test - designed to fail] ** ${tag} (${useCase})`;
+  const header = "** [failure test - designed to fail] **";
+  let code, status;
   try {
     let r = run();
     if (r && typeof r.toArray === "function") r = r.toArray();   // a cursor only runs when it is read
-    print(`${label}: UNEXPECTED, it ran without an error (expected error ${expectedCode})`);
+    code   = `${tag} (${useCase}): no error`;
+    status = `(UNEXPECTED, expected error ${expectedCode}): it ran without an error`;
   } catch (e) {
     const verdict = e.code === expectedCode ? "as expected" : `UNEXPECTED, expected error ${expectedCode}`;
-    print(`${label}: error ${e.code} ${e.codeName || ""} (${verdict}): ${e.message}`);
+    code   = `${tag} (${useCase}): error ${e.code} ${e.codeName || ""}`.trimEnd();
+    status = `(${verdict}): ${e.message}`;
   }
+  print(header);
+  print(`(error code)===>${code}`);
+  print(`(error status)==>${status}`);
 }
 
 // [EA1] UC-08 · DESIGNED TO FAIL (error 15955): $group without _id

@@ -252,7 +252,7 @@ def build_html(data, code):
       <tr><td class="c"><span class="dot err"></span></td><td><code>aggregate_pipelines.js</code></td><td><a href="#P3-UC-17">P3-UC-17</a> (EA1), <a href="#P3-UC-18">P3-UC-18</a> (EA2)</td></tr>
     </tbody>
   </table>
-  <p class="note">The four error cases sit in a labelled section at the end of <code>find_queries.js</code> and <code>aggregate_pipelines.js</code>. They run with the file: each is wrapped in <code>designedToFail()</code>, which catches the error and prints <code>** [failure test - designed to fail] ** &lt;tag&gt; (&lt;use case&gt;): error &lt;code&gt; &hellip; (as expected)</code>, so the script carries on and the graded commands are unaffected. Approved by the INFO 579 instructor, provided they are explicitly labelled.</p>
+  <p class="note">The four error cases sit in a labelled section at the end of <code>find_queries.js</code> and <code>aggregate_pipelines.js</code>. They run with the file: each is wrapped in <code>designedToFail()</code>, which catches the error and prints a three-line block (<code>** [failure test - designed to fail] **</code>, then <code>(error code)===&gt;&lt;tag&gt; (&lt;use case&gt;): error &lt;code&gt;</code>, then <code>(error status)==&gt;(as expected): &lt;message&gt;</code>), so the script carries on and the graded commands are unaffected. Approved by the INFO 579 instructor, provided they are explicitly labelled.</p>
 
 {chr(10).join(sections)}
 
@@ -316,7 +316,7 @@ def build_pdf(data, code):
              p("The Project 2 use cases adapted to the tracks aggregate. Each use case gives its statement, the brief "
                "requirements it covers, its input and expected output, and the MongoDB features it uses. Expected outputs "
                "come from running the submitted files on MongoDB 8.0 against collection.json. Four use cases are designed "
-               "to throw errors; they run in a labelled section at the end of each file, each printing \"** [failure test - designed to fail] **\" "
+               "to throw errors; they run in a labelled section at the end of each file, each printing a block headed \"** [failure test - designed to fail] **\" "
                "with its error code (approved by the instructor), and are not graded commands.")]
 
     from reportlab.graphics.shapes import Circle, Drawing
