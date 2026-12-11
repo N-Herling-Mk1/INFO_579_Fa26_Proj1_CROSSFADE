@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nidhi #to_do</title>
+<link rel="icon" href="../../assets/images/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/favicon-32.png">
+<link rel="stylesheet" href="../../assets/site.css?v=3f1e8bb3">
+<style>
+  pre.cmd { font: 13px/1.5 var(--mono); background: #f6f8fa; border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; overflow-x: auto; color: var(--ink); margin: 8px 0 14px; }
+  table.todo { border-collapse: collapse; width: 100%; max-width: 1100px; font-size: 14.5px; margin: 8px 0 10px; }
+  table.todo th { font: 600 12.5px var(--body); color: var(--ink-2); background: #f3f7fa; text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+  table.todo td { padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; line-height: 1.45; }
+  table.todo td.id { font: 600 13px var(--mono); color: var(--ink-2); width: 1%; white-space: nowrap; }
+  table.todo td.st { width: 1%; white-space: nowrap; }
+  table.todo tr.stretch td { background: #fbfcfd; }
+  .dls { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 6px; }
+  a.dl { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px 4px 8px; border: 1px solid #b9dcec; border-radius: 4px; background: var(--cyan-wash); color: var(--cyan); font: 12.5px var(--mono); text-decoration: none; transition: background .12s, color .12s; }
+  a.dl svg { width: 15px; height: 15px; transition: transform .15s; }
+  a.dl:hover { background: var(--cyan); color: #fff; border-color: var(--cyan); }
+  a.dl:hover svg { transform: translateY(2px); }
+  a.dl.main { font-weight: 700; }
+  ol.steps li { margin: 8px 0; }
+  ul.tight li { margin: 5px 0; }
+</style>
+</head>
+<body>
+<div class="panel wide">
+  <h1>nidhi #to_do</h1>
+  <p class="group-line">Project 3 &middot; partner tasks &middot; Pabari, Nidhi Nilesh &middot; started Dec 11, 2026 &middot; project due Sun Dec 13, 11:59 PM</p>
+  <p class="lede">Two jobs: run Project 3 and its tests on your own laptop, as a second, independent run; then write the Project 3 <code>find</code> queries yourself from the use cases and let the tests check them. Your queries are practice and a cross-check; the graded files stay as they are.</p>
+
+  <h2 id="downloads">Downloads</h2>
+  <div class="callout"><p><strong>Start here for T1&ndash;T2:</strong> <a href="../nidhi/NIDHI_RUN_INSTRUCTIONS.txt" download>NIDHI_RUN_INSTRUCTIONS.txt</a> &mdash; complete step-by-step instructions for Windows 11: install MongoDB and Python if needed, download and run the bundle, and send Steve the results zip, with a troubleshooting table.</p></div>
+  <div class="dls">
+    <a class="dl main" href="../nidhi/NIDHI_RUN_INSTRUCTIONS.txt" download title="Complete Windows 11 instructions for T1-T2 and T5"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>NIDHI_RUN_INSTRUCTIONS.txt</a>
+    <a class="dl" href="../nidhi/nidhi_kit.zip" download title="Both starter files, the to-do list and the run instructions"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>nidhi_kit.zip</a>
+    <a class="dl" href="../nidhi/nidhi_find_queries.js" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>nidhi_find_queries.js</a>
+    <a class="dl" href="../nidhi/nidhi_aggregate_pipelines.js" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>nidhi_aggregate_pipelines.js</a>
+    <a class="dl" href="../nidhi/NIDHI_TODO.md" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>NIDHI_TODO.md</a>
+  </div>
+  <p class="group-line">The starters are the graded query files with the query code taken out: every comment is kept, and each command has one <code>STUB</code> line to replace. Rebuilt by <code>project3/scripts/build_nidhi_kit.py</code>.</p>
+
+  <h2 id="tasks">Tasks</h2>
+  <table class="todo">
+    <thead><tr><th>#</th><th>Task</th><th>Done when</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="id">T1</td><td>Install MongoDB Server, mongosh and the Python packages (<a href="../../index.html#p3/setup" target="_top">Local MongoDB</a> page).</td><td><code>mongosh --quiet --eval "db.runCommand({ping:1})"</code> prints <code>{ ok: 1 }</code></td><td class="st"><span class="mark open">open</span></td></tr>
+      <tr><td class="id">T2</td><td>Run the whole test suite, unchanged, with <code>run_local.ps1 -Log</code>, and send Steve the results zip it writes (<a href="#t2">below</a>).</td><td>the run ends <code>DONE: all selected tests passed</code>; Steve has your <code>results\&lt;COMPUTER&gt;_&lt;date&gt;_&lt;time&gt;.zip</code></td><td class="st"><span class="mark open">open</span></td></tr>
+      <tr><td class="id">T3</td><td>Write the 7 <code>find</code> queries (F1&ndash;F7) in <code>nidhi_find_queries.js</code> (<a href="#t3">below</a>).</td><td>every F1&ndash;F7 test passes against your file</td><td class="st"><span class="mark open">open</span></td></tr>
+      <tr class="stretch"><td class="id">T4</td><td><i>Stretch:</i> pipelines in <code>nidhi_aggregate_pipelines.js</code>, A5 and A6 first (<a href="#t4">below</a>).</td><td>their tests pass against your file</td><td class="st"><span class="mark open">open</span></td></tr>
+      <tr><td class="id">T5</td><td>Report back (<a href="#t5">below</a>).</td><td>Steve has your T2 results zip, your <code>.js</code> file(s), your pytest summary lines, and a note on anything that failed or confused you</td><td class="st"><span class="mark open">open</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="prose">
+  <h2 id="t2">T2: run the suite as shipped, and send the results</h2>
+  <p>Full step-by-step version, including installs and troubleshooting: <a href="../nidhi/NIDHI_RUN_INSTRUCTIONS.txt" download>NIDHI_RUN_INSTRUCTIONS.txt</a>. Short version:</p>
+  <p>Use the run-it-locally bundle (the button on the <a href="../../index.html#p3/overview" target="_top">Project 3 overview</a>), in an empty folder:</p>
+<pre class="cmd">Invoke-WebRequest "https://n-herling-mk1.github.io/INFO_579_Fa26_Proj1_CROSSFADE/project3/local_run/p3_local_run.zip" -OutFile .\p3_local_run.zip
+Expand-Archive .\p3_local_run.zip -DestinationPath . -Force
+cd .\p3_local_run
+powershell -ExecutionPolicy Bypass -File .\run_local.ps1 -Log</pre>
+  <p><code>-Log</code> shows everything on screen as usual and also writes it to a results folder, then zips it: <code>results\&lt;COMPUTER&gt;_&lt;date&gt;_&lt;time&gt;.zip</code>, holding</p>
+  <ul class="tight">
+    <li><code>run_log.txt</code>: everything shown on screen</li>
+    <li><code>environment.txt</code>: machine, versions, run options, and a SHA-256 of every input file</li>
+    <li><code>test_results.txt</code>: one line per test with its outcome, sorted</li>
+    <li><code>pytest_junit.xml</code>: pytest&rsquo;s own report</li>
+  </ul>
+  <p><b>Send Steve that zip.</b> He compares it with his own run using <code>compare_runs.ps1</code> (in the bundle): same inputs, same 150 outcomes, same four designed-to-fail error codes. The tests drop and rebuild a database named <code>crossfade</code> on your local MongoDB. Nothing else is touched. What each test file checks is on the <a href="../../index.html#p3/tests" target="_top">Tests</a> page.</p>
+
+  <h2 id="t3">T3: write the find queries</h2>
+  <p>T3 and T4 run the tests from a copy of the repo: <code>git clone https://github.com/N-Herling-Mk1/INFO_579_Fa26_Proj1_CROSSFADE.git</code>, then <code>py -m pip install -r project3/tests/requirements.txt</code> in it.</p>
+  <ol class="steps">
+    <li>Open <code>nidhi_find_queries.js</code>. Under each command's comment there is a <code>STUB</code> line. Replace it with your own <code>db.tracks.find(filter, projection)</code>.</li>
+    <li>Keep every comment line as it is. The tests read the comments (use case, requirements, expected rows).</li>
+    <li>Work from the comment above each stub: what the query is for, its input, which operators the brief wants it to use, and how many documents (and which <code>_id</code>s) it should return. The <a href="../../index.html#p3/usecases" target="_top">Use cases</a> page has the same, with more context.</li>
+    <li>Don't open <code>project3/deliverables/find_queries.js</code> or the <i>Queries &amp; pipelines</i> page until you're done; that's the point of writing them yourself.</li>
+    <li>Test as you go (repo root; your file can live anywhere):
+<pre class="cmd">py -m pytest project3/tests/test_use_cases.py project3/tests/test_queries.py --finds=C:\path\to\nidhi_find_queries.js</pre></li>
+  </ol>
+  <ul class="tight">
+    <li>A stub fails only its own command's tests, so you can do one query at a time and watch the failures drop.</li>
+    <li>The pipeline tests in the same run use our <code>aggregate_pipelines.js</code>, so they pass either way.</li>
+    <li>Leave out <code>test_mutants.py</code>: it plants bugs by editing our exact query text, so it doesn't apply to your file.</li>
+  </ul>
+  </div>
+
+  <table class="todo">
+    <thead><tr><th>Tag</th><th>Use case</th><th>Operators the comment asks for</th><th>Slides (unit13_mongo_query)</th></tr></thead>
+    <tbody>
+      <tr><td class="id">F1</td><td>P3-UC-01 Search the catalogue by title or artist</td><td><code>$regex</code> (case-insensitive), <code>$or</code>, embedded field</td><td>p18, 22, 25</td></tr>
+      <tr><td class="id">F2</td><td>P3-UC-02 Fill a station that matches its blend and window</td><td><code>$elemMatch</code>, positional <code>$</code></td><td>p28&ndash;30, 34</td></tr>
+      <tr><td class="id">F3</td><td>P3-UC-03 Route a royalty run to the processor's countries</td><td>embedded fields, <code>$in</code></td><td>p12, 25</td></tr>
+      <tr><td class="id">F4</td><td>P3-UC-04 Pick the home page's featured shelf</td><td><code>$nor</code>, embedded field</td><td>p18, 25</td></tr>
+      <tr><td class="id">F5</td><td>P3-UC-05 Re-score after a model redeployment</td><td><code>$elemMatch</code>, date comparison, positional <code>$</code></td><td>p24, 28&ndash;30, 34</td></tr>
+      <tr><td class="id">F6</td><td>P3-UC-06 Show artists their own catalogue, whatever its stage</td><td>embedded field</td><td>p25</td></tr>
+      <tr><td class="id">F7</td><td>P3-UC-07 Queue recordings the production model has never scored</td><td><code>$elemMatch</code> (negated)</td><td>p28&ndash;30</td></tr>
+    </tbody>
+  </table>
+
+  <div class="prose">
+  <h2 id="t4">T4 (stretch): pipelines</h2>
+  <p>Same idea with <code>nidhi_aggregate_pipelines.js</code>, run with <code>--aggs=C:\path\to\nidhi_aggregate_pipelines.js</code>. Start with A5 (count uploads at each pipeline stage: <code>$group</code> with <code>$sum</code> and <code>$push</code>, then a reshaping <code>$project</code>) and A6 (payout readiness by country: <code>$group</code> with <code>$sum</code>, then a reshaping <code>$project</code>). Each comment says which requirements the pipeline must use and the rows it must return, in order. Slides: unit14_mongo_agg p13&ndash;16, 29&ndash;36.</p>
+
+  <h2 id="t5">T5: report back</h2>
+  <p>Send Steve: your T2 results zip, your <code>.js</code> file(s), the pytest summary lines from your own runs, your MongoDB version, and a line for anything that failed, was unclear, or where you think a use case asks for something different from what its comment says.</p>
+  </div>
+</div>
+</body>
+</html>

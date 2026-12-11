@@ -18,33 +18,135 @@
   .tag-ok { font: 12px var(--mono); color: #1f7a3a; }
   .tag-open { font: 12px var(--mono); color: var(--amber); }
 </style>
+<style>
+  .deltable td:nth-child(5) { white-space: nowrap; width: 1%; }
+  a.dl { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 7px; border: 1px solid #b9dcec; border-radius: 4px; background: var(--cyan-wash); color: var(--cyan); font: 12px var(--mono); text-decoration: none; transition: background .12s, color .12s; }
+  a.dl svg { width: 15px; height: 15px; transition: transform .15s; }
+  a.dl:hover { background: var(--cyan); color: #fff; border-color: var(--cyan); }
+  a.dl:hover svg { transform: translateY(2px); }
+  a.dl:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  tr.zip td { background: #f2fbff; }
+  tr.comp td { background: #fbfcfd; }
+  tr.comp td:first-child code { color: #5a6a78; }
+  .status { margin: 14px 0 4px; max-width: 1100px; }
+  .status .sum { font-size: 15px; margin-bottom: 6px; }
+  .status .bar { height: 10px; border-radius: 5px; background: #eef2f5; border: 1px solid var(--rule); overflow: hidden; }
+  .status .bar span { display: block; height: 100%; background: linear-gradient(90deg, #2e8b57, #3fbf7a); }
+  table.chk { border-collapse: collapse; width: 100%; max-width: 1100px; font-size: 14.5px; margin: 8px 0 6px; }
+  table.chk th { font: 600 12.5px var(--body); color: var(--ink-2); background: #f3f7fa; text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); }
+  table.chk td { padding: 7px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; line-height: 1.45; }
+  table.chk tr.tk td { background: #f2f6f9; border-top: 2px solid #cfd9e2; padding: 9px 10px; font-size: 15px; }
+  table.chk tr.tk.full td { background: #eef8f2; }
+  table.chk tr.tk td.w, table.chk tr.tk td.cnt { font: 600 13px var(--mono); color: var(--ink-2); white-space: nowrap; }
+  table.chk tr.tk.full td.cnt { color: #1f7a3a; }
+  table.chk td.sts { width: 1%; white-space: nowrap; text-align: center; }
+  table.chk td.rq { width: 42%; }
+  table.chk td.how { color: var(--ink-2); }
+  table.chk td.wh { width: 1%; white-space: nowrap; font-size: 13px; }
+  table.chk tr.todo td { background: #fff8ec; }
+  .st { display: inline-block; font: 700 12px var(--mono); border-radius: 4px; padding: 1px 7px; border: 1px solid; }
+  .st.ok { color: #fff; background: #2e9e5b; border-color: #2e9e5b; font-size: 13px; padding: 0 6px; }
+  .st.todo { color: #b0306a; background: #fdf0f6; border-color: #f0b9d2; }
+  .dlbig svg { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; }
+</style>
 </head>
 <body>
-<div class="panel">
+<div class="panel wide">
   <h1>Project 3: NoSQL Database</h1>
   <p class="group-line">INFO 579 &middot; info579_group_1 &middot; Herling, Nathan &middot; Pabari, Nidhi Nilesh &middot; due Dec 13, 2026 11:59 PM</p>
   <p class="lede">Part of the Project 1 database moved into MongoDB as one denormalized collection, then queried with <code>find</code> and aggregation pipelines.</p>
-  <div class="callout pending"><p><strong>Deliverables drafted and tested (Nov 22, 2026).</strong> All five graded files are in <code>project3/deliverables/</code> and pass the 80 tests in <code>project3/tests/</code> on MongoDB 8.0. The submission zip is not built in the repo yet. The companion server is at the design stage. The Draft queries and Unit tests pages below still show the Nov 10 plan; the final queries are the files themselves.</p></div>
+  <div class="callout"><p><strong>Partner tasks:</strong> <a href="../../index.html#p3/nidhi" target="_top">nidhi #to_do</a> &mdash; local test run, then the <code>find</code> queries written from the use cases (starter kit and test commands on that page).</p></div>
+  <h2 id="runlocal">Run it locally</h2>
+  <div class="callout"><p><strong>Everything needed to run Project 3 on your own machine, in one download:</strong> the submission zip exactly as handed in, our test kit, a PowerShell runner, two viewers (<code>show.js</code> for query results, <code>print_db.js</code> for the database), a run comparer (<code>compare_runs.ps1</code>) and a short guide. Unzip it into an empty folder, then run <code>powershell -ExecutionPolicy Bypass -File .\run_local.ps1</code>. It loads the collection (15 documents), runs both query files (each prints its two designed-to-fail blocks), then runs every test against the submitted files. Options, which combine: <code>-Log</code> also writes the run to a results folder and zip (screen log, environment and input hashes, one line per test) that <code>compare_runs.ps1</code> can check against another run; <code>-Show</code> prints what every query and pipeline returns; <code>-PrintDb</code> prints the whole database; <code>-Only finds</code> / <code>aggs</code> / <code>fails</code> / <code>collection</code> / <code>none</code> runs part of the suite (51 / 51 / 12 / 37 / no tests). Last full run: 150 passed on MongoDB 9.0.9, Windows, Dec 11, 2026.</p>
+  <p>Needs MongoDB Server running and <code>mongosh</code> on PATH (<a href="../../index.html#p3/setup" target="_top">Local MongoDB</a>), and Python. The tests drop and rebuild the <code>crossfade</code> database.</p></div>
+  <div class="toolbar"><a class="btn primary dlbig" href="../local_run/p3_local_run.zip" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Download the run-it-locally bundle (p3_local_run.zip)</a> <a class="btn" href="../local_run/RUN_LOCAL.md" download>RUN_LOCAL.md</a> <a class="btn" href="../tests/p3_test_kit.zip" download>test kit only</a></div>
 
-  <h2>Deliverables</h2>
+  <h2 id="deliverables">Deliverables and downloads</h2>
   <table class="deltable">
-    <thead><tr><th>File</th><th>Task</th><th>Weight</th><th>Status</th></tr></thead>
+    <thead><tr><th>File</th><th>Task</th><th>Weight</th><th>Status</th><th>Download</th></tr></thead>
     <tbody>
-      <tr><td><code>collection.json</code><span class="sub">The collection as valid BSON (Extended JSON), at least 5 documents</span></td><td>1</td><td>25%</td><td><span class="mark done">built &middot; tested</span></td></tr>
-      <tr><td><code>collection.pdf</code><span class="sub">Short paragraph: why this boundary fits the business plan</span></td><td>1</td><td>(with the .json)</td><td><span class="mark done">drafted</span></td></tr>
-      <tr><td><code>collection_creation.js</code><span class="sub">Statements that create the collection</span></td><td>2</td><td>25%</td><td><span class="mark done">built &middot; tested</span></td></tr>
-      <tr><td><code>find_queries.js</code><span class="sub">5&ndash;7 <code>find</code> queries with filter and projection</span></td><td>3</td><td>25%</td><td><span class="mark done">7 queries &middot; tested</span></td></tr>
-      <tr><td><code>aggregate_pipelines.js</code><span class="sub">5&ndash;7 pipelines, at least 2 counted stages each</span></td><td>4</td><td>25%</td><td><span class="mark done">6 pipelines &middot; tested</span></td></tr>
-      <tr><td><code>project03_info579_group_1.zip</code><span class="sub">The five files only, uploaded to D2L</span></td><td>Submit</td><td></td><td><span class="mark open">not built</span></td></tr>
+      <tr><td><code>collection.json</code><span class="sub">The collection as MongoDB Extended JSON (text), 15 documents</span></td><td>1</td><td>25%</td><td><span class="mark done">built &middot; tested</span></td><td><a class="dl" href="../deliverables/collection.json" download title="Download collection.json"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
+      <tr class="comp"><td><code>collection.bson</code><span class="sub">The same 15 documents as binary BSON; companion, not in the zip</span></td><td>1</td><td>(companion)</td><td><span class="mark ready">built &middot; round-trip checked</span></td><td><a class="dl" href="../bson/collection.bson" download title="Download collection.bson"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
+      <tr><td><code>collection.pdf</code><span class="sub">Short paragraph: why this boundary fits the business plan</span></td><td>1</td><td>(with the .json)</td><td><span class="mark done">rewritten Dec 10</span></td><td><a class="dl" href="../deliverables/collection.pdf" download title="Download collection.pdf"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
+      <tr><td><code>collection_creation.js</code><span class="sub">Statements that create the collection</span></td><td>2</td><td>25%</td><td><span class="mark done">built &middot; tested</span></td><td><a class="dl" href="../deliverables/collection_creation.js" download title="Download collection_creation.js"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
+      <tr><td><code>find_queries.js</code><span class="sub"><code>find</code> queries with filter and projection</span></td><td>3</td><td>25%</td><td><span class="mark done">7 queries &middot; tested</span></td><td><a class="dl" href="../deliverables/find_queries.js" download title="Download find_queries.js"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
+      <tr><td><code>aggregate_pipelines.js</code><span class="sub">pipelines, at least 2 counted stages each</span></td><td>4</td><td>25%</td><td><span class="mark done">7 pipelines &middot; tested</span></td><td><a class="dl" href="../deliverables/aggregate_pipelines.js" download title="Download aggregate_pipelines.js"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
+      <tr class="zip"><td><code>project03_info579_group_1.zip</code><span class="sub">The five files only, flat, uploaded to D2L</span></td><td>Submit</td><td>100%</td><td><span class="mark done">built Dec 11</span></td><td><a class="dl" href="../submission/project03_info579_group_1.zip" download title="Download project03_info579_group_1.zip"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
     </tbody>
   </table>
-  <p class="note">Graded files will go in <code>project3/deliverables/</code>; the zip is built from that folder only. The brief says to upload to &ldquo;the assignment of project 1 Dropbox&rdquo;, which looks like a copy-paste slip: check the D2L assignment name before submitting.</p>
+  <div class="toolbar"><a class="btn primary dlbig" href="../submission/project03_info579_group_1.zip" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Download the whole project (project03_info579_group_1.zip)</a></div>
+  <p class="note">The graded files are in <code>project3/deliverables/</code>. The zip holds those five files only and is rebuilt by <code>python project3/scripts/build_submission_zip.py</code> (rerun it after any deliverable changes; the build is reproducible, so an unchanged rebuild leaves git clean). <code>collection.bson</code> is built from <code>collection.json</code> by <code>python project3/scripts/build_collection_bson.py</code> (needs <code>pymongo</code>); it holds the same 15 documents as binary BSON, one after another (the <code>mongodump</code> layout), and loads with <code>mongorestore --db crossfade --collection tracks collection.bson</code>. The brief names <code>collection.json</code>, so the binary copy stays out of the zip. The brief says to upload to &ldquo;the assignment of project 1 Dropbox&rdquo;, which looks like a copy-paste slip: check the D2L assignment name before submitting.</p>
+
+  <div class="status">
+    <div class="sum"><b>29 of 30</b> brief requirements met &middot; <span class="st todo">#_todo</span> 1 left: upload to D2L</div>
+    <div class="bar" role="progressbar" aria-valuenow="97" aria-valuemin="0" aria-valuemax="100"><span style="width:97%"></span></div>
+  </div>
+
+  <h2 id="checklist">Requirements checklist</h2>
+  <p class="note">Every task and sub-requirement in the brief, in the brief&rsquo;s order, checked against the files in <code>project3/deliverables/</code> (Dec 11, 2026).</p>
+  <table class="chk">
+    <thead><tr><th></th><th>Requirement (from the brief)</th><th>How we meet it</th><th>Where</th></tr></thead>
+    <tbody>
+      <tr class="tk full"><td colspan="2"><b>Task 1</b> &middot; Aggregate boundary &middot; <a href="../deliverables/collection.json" target="_blank" rel="noopener"><code>collection.json</code></a> + <a href="../deliverables/collection.pdf" target="_blank" rel="noopener"><code>collection.pdf</code></a></td><td class="w">25%</td><td class="cnt">8/8 &#10003;</td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">Aggregate boundary over at least 3 related tables</td><td class="how" colspan="1">6 tables, each joined to <code>track</code> by Project 1 foreign keys</td><td class="wh"><a href="../../index.html#p3/aggregate" target="_top" title="Aggregate boundary page, requirements">aggregate page</a></td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">Denormalized into a single collection</td><td class="how" colspan="1"><code>tracks</code></td><td class="wh"><a href="../../index.html#p3/aggregate" target="_top" title="Aggregate boundary page, boundary">&sect;2</a></td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">At least 5 documents</td><td class="how" colspan="1">15 documents, one per track</td><td class="wh"><a href="../deliverables/collection.json" target="_blank" rel="noopener"><code>collection.json</code></a></td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">Documents carry their fields and embedded documents</td><td class="how" colspan="1"><code>artist{}</code>; <code>scores[]</code> &rarr; <code>model{}</code>, <code>top_genre{}</code>, <code>probabilities[]</code> &rarr; <code>genre{}</code></td><td class="wh"><a href="../../index.html#p3/aggregate" target="_top" title="Aggregate boundary page, stub">stub document</a></td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">All fields of the original tables, primary keys included</td><td class="how" colspan="1">29 of 36 columns kept: every column that is not a foreign key</td><td class="wh"><a href="../../index.html#p3/aggregate" target="_top" title="Aggregate boundary page, keys">key table</a></td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">Foreign keys discarded</td><td class="how" colspan="1">7 foreign-key columns dropped; their links survive as nesting</td><td class="wh"><a href="../../index.html#p3/aggregate" target="_top" title="Aggregate boundary page, keys">key table</a></td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">Stored as valid BSON in <code>collection.json</code></td><td class="how" colspan="1">Extended JSON; all 15 documents round-trip to BSON exactly. Binary copy: <a href="../bson/collection.bson" download><code>collection.bson</code></a></td><td class="wh"><a href="../deliverables/collection.json" target="_blank" rel="noopener"><code>collection.json</code></a></td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">Short paragraph (<code>collection.pdf</code>) motivating the boundary and its use in the business plan</td><td class="how" colspan="1">One page: business plan, boundary and motivation, fit sentence, the three requirements</td><td class="wh"><a href="../deliverables/collection.pdf" target="_blank" rel="noopener"><code>collection.pdf</code></a></td></tr>
+      <tr class="tk full"><td colspan="2"><b>Task 2</b> &middot; Create the collection &middot; <a href="../deliverables/collection_creation.js" target="_blank" rel="noopener"><code>collection_creation.js</code></a></td><td class="w">25%</td><td class="cnt">2/2 &#10003;</td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">MongoDB statements that create the collection of documents</td><td class="how" colspan="1"><code>drop</code>, <code>createCollection</code> with a <code>$jsonSchema</code> validator, <code>insertMany</code> (15), 3 &times; <code>createIndex</code></td><td class="wh"><a href="../deliverables/collection_creation.js" target="_blank" rel="noopener"><code>collection_creation.js</code></a></td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">In a single script named <code>collection_creation.js</code></td><td class="how" colspan="1">one file</td><td class="wh"><a href="../deliverables/collection_creation.js" target="_blank" rel="noopener"><code>collection_creation.js</code></a></td></tr>
+      <tr class="tk full"><td colspan="2"><b>Task 3</b> &middot; find queries &middot; <a href="../deliverables/find_queries.js" target="_blank" rel="noopener"><code>find_queries.js</code></a></td><td class="w">25%</td><td class="cnt">8/8 &#10003;</td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">5&ndash;7 queries using <code>find</code></td><td class="how" colspan="1">7 queries, F1&ndash;F7 (the top of the range), one per use case</td><td class="wh"><a href="../deliverables/find_queries.js" target="_blank" rel="noopener"><code>find_queries.js</code></a></td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">Each query has a filter and a projection</td><td class="how" colspan="1">all 7</td><td class="wh"><a href="../deliverables/find_queries.js" target="_blank" rel="noopener"><code>find_queries.js</code></a></td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">(a) at least one uses <code>$regex</code></td><td class="how" colspan="1">F1</td><td class="wh"><a href="../deliverables/find_queries.js" target="_blank" rel="noopener"><code>find_queries.js</code></a></td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">(b) at least one uses <code>$elemMatch</code></td><td class="how" colspan="1">F2, F5, F7</td><td class="wh"><a href="../deliverables/find_queries.js" target="_blank" rel="noopener"><code>find_queries.js</code></a></td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">(c) at least one queries embedded documents</td><td class="how" colspan="1">all 7 (F1&ndash;F7)</td><td class="wh"><a href="../deliverables/find_queries.js" target="_blank" rel="noopener"><code>find_queries.js</code></a></td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">(d) at least one uses <code>$</code> to return the matching array element</td><td class="how" colspan="1">F2, F5</td><td class="wh"><a href="../deliverables/find_queries.js" target="_blank" rel="noopener"><code>find_queries.js</code></a></td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">(e) at least one uses <code>$nor</code></td><td class="how" colspan="1">F4</td><td class="wh"><a href="../deliverables/find_queries.js" target="_blank" rel="noopener"><code>find_queries.js</code></a></td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">In a single script named <code>find_queries.js</code></td><td class="how" colspan="1">one file</td><td class="wh"><a href="../deliverables/find_queries.js" target="_blank" rel="noopener"><code>find_queries.js</code></a></td></tr>
+      <tr class="tk full"><td colspan="2"><b>Task 4</b> &middot; Aggregate pipelines &middot; <a href="../deliverables/aggregate_pipelines.js" target="_blank" rel="noopener"><code>aggregate_pipelines.js</code></a></td><td class="w">25%</td><td class="cnt">8/8 &#10003;</td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">5&ndash;7 aggregate pipelines</td><td class="how" colspan="1">7 pipelines, A1&ndash;A7 (the top of the range), one per use case</td><td class="wh"><a href="../deliverables/aggregate_pipelines.js" target="_blank" rel="noopener"><code>aggregate_pipelines.js</code></a></td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">At least 2 stages each, not counting <code>$limit</code>, <code>$skip</code>, <code>$sort</code></td><td class="how" colspan="1">A3, A5 and A6 have 2; the others 3 or 4</td><td class="wh"><a href="../deliverables/aggregate_pipelines.js" target="_blank" rel="noopener"><code>aggregate_pipelines.js</code></a></td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">(a) at least one uses <code>$unwind</code></td><td class="how" colspan="1">A1, A2, A4, A7</td><td class="wh"><a href="../deliverables/aggregate_pipelines.js" target="_blank" rel="noopener"><code>aggregate_pipelines.js</code></a></td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">(b) at least one uses <code>$group</code> with accumulators</td><td class="how" colspan="1">A1, A4, A5, A6, A7</td><td class="wh"><a href="../deliverables/aggregate_pipelines.js" target="_blank" rel="noopener"><code>aggregate_pipelines.js</code></a></td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">(c) at least one uses <code>$group</code> with <code>$push</code></td><td class="how" colspan="1">A5</td><td class="wh"><a href="../deliverables/aggregate_pipelines.js" target="_blank" rel="noopener"><code>aggregate_pipelines.js</code></a></td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">(d) at least one <code>$project</code> includes a <code>$filter</code> on an array</td><td class="how" colspan="1">A2, A3</td><td class="wh"><a href="../deliverables/aggregate_pipelines.js" target="_blank" rel="noopener"><code>aggregate_pipelines.js</code></a></td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">(e) at least one <code>$project</code> reshapes the output document</td><td class="how" colspan="1">A1, A2, A3, A4, A5, A6</td><td class="wh"><a href="../deliverables/aggregate_pipelines.js" target="_blank" rel="noopener"><code>aggregate_pipelines.js</code></a></td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">In a single script named <code>aggregate_pipelines.js</code></td><td class="how" colspan="1">one file</td><td class="wh"><a href="../deliverables/aggregate_pipelines.js" target="_blank" rel="noopener"><code>aggregate_pipelines.js</code></a></td></tr>
+      <tr class="tk"><td colspan="2"><b>All tasks</b> &middot; Rules that apply to every file</td><td class="w"></td><td class="cnt">3/4 </td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">Every command preceded by a comment explaining its purpose</td><td class="how" colspan="2">all 23 top-level statements across the three scripts (checked Dec 11)</td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">Every command justified within the application; no trivial or generic solutions</td><td class="how" colspan="2">each query and pipeline is tagged with the Project 1 use cases (<code>UC-##</code>) it serves; see <a href="../../index.html#p3/usecases" target="_top">Use cases</a></td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">All deliverables in one zip named <code>project03_groupcode.zip</code></td><td class="how" colspan="2"><a href="../submission/project03_info579_group_1.zip" download><code>project03_info579_group_1.zip</code></a>, the five files only</td></tr>
+      <tr class="todo"><td class="sts"><span class="st todo">#_todo</span></td><td class="rq">Upload the zip to D2L by Dec 13, 2026 11:59 PM (late: at most 70%)</td><td class="how" colspan="2">the brief says &ldquo;project 1 Dropbox&rdquo;: check the D2L assignment name first</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="qc">Our own checks (not graded)</h2>
+  <table class="chk qc">
+    <thead><tr><th></th><th>Check</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">All 150 tests pass on MongoDB 9.0.9 (Windows)</td><td class="how">run Dec 11 from a fresh download of the run-it-locally bundle, against the files inside the submission zip; two logged runs (<code>run_local.ps1 -Log</code>) compared with <code>compare_runs.ps1</code>: MATCH; including 67 tests of the use cases against the files and the 4 that check each designed-to-fail block prints its error when the file runs; every command has its own planted bug, and all 14 are caught. See <a href="../../index.html#p3/tests" target="_top">Tests</a></td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">Four designed-to-fail examples (2 per query file), approved by the instructor if explicitly labelled</td><td class="how">live, in a labelled section at the end of each file: each runs inside <code>designedToFail()</code>, which catches its error and prints a three-line block headed <code>** [failure test - designed to fail] **</code> with the error code and status, so the script carries on and the graded commands are unaffected; each error code checked on MongoDB 8.0</td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">Tie-break on the chips pipeline&rsquo;s <code>$sort</code> (now A2)</td><td class="how">equal entropies ordered by track id; the other two were cut</td></tr>
+      <tr class="todo"><td class="sts"><span class="st todo">#_todo</span></td><td class="rq">Settle <code>_id</code>: keep <code>_id = track_id</code> alone, or also add a <code>track_id</code> field</td><td class="how">the lecture&rsquo;s worked example uses <code>_id</code> alone, as we built</td></tr>
+      <tr class="todo"><td class="sts"><span class="st todo">#_todo</span></td><td class="rq">Load <code>collection.bson</code> with <code>mongorestore</code> on your machine</td><td class="how">built and round-trip checked here, but <code>mongorestore</code> was not available to test it</td></tr>
+    </tbody>
+  </table>
+  <p class="note">3 of 5 done. The Queries &amp; pipelines page shows both files as submitted; the Tests page describes every test.</p>
+
+
 
   <h2>The plan</h2>
   <div class="plan-cards">
-    <a href="../../index.html#p3/aggregate" target="_top"><b>Aggregate boundary</b><span>Six tables joined by foreign keys become one <code>tracks</code> collection. Diagram, key mapping and a real example document.</span></a>
-    <a href="../../index.html#p3/queries" target="_top"><b>Draft queries</b><span>Six <code>find</code> queries and six pipelines, each tied to a CROSSFADE use case, with the rubric items each one covers.</span></a>
-    <a href="../../index.html#p3/tests" target="_top"><b>Unit tests</b><span>Our own QC: every query checked against answers computed straight from data.xlsx, plus planted bugs.</span></a>
+    <a href="../../index.html#p3/taskmap" target="_top"><b>Task map</b><span>The four graded tasks, each matched to the lecture slides and the homework (Units 11&ndash;15) it draws on.</span></a>
+    <a href="../../index.html#p3/usecases" target="_top"><b>Use cases</b><span>7 use cases for the find requirements, 7 for the pipeline requirements, built on the Project 2 ones: which query or pipeline serves each one, the brief requirements it covers, expected outputs, and four use cases designed to throw errors. With a PDF.</span></a>
+    <a href="../../index.html#p3/aggregate" target="_top"><b>Aggregate boundary</b><span>The Task 1 decision: one document per track. How we chose it (workload, five candidate roots, embed or reference), what stays outside, the stub document and the <code>collection.pdf</code> paragraph.</span></a>
+    <a href="../../index.html#p3/queries" target="_top"><b>Queries &amp; pipelines</b><span>The 7 <code>find</code> queries and 7 pipelines exactly as submitted, each with its use case, requirements and expected result.</span></a>
+    <a href="../../index.html#p3/tests" target="_top"><b>Tests</b><span>150 Python tests in 4 files: the collection, the queries, planted bugs, and the use cases against the files. Every test described; downloadable kit.</span></a>
     <a href="../../index.html#p3/server" target="_top"><b>Companion server</b><span>Design intent (Nov 22): a local Docker + Flask site with a live query console that runs each submitted query against MongoDB and checks it against the independent answers.</span></a>
     <a href="../../index.html#p3/flair" target="_top"><b>Flair: a small cluster</b><span>Proposed, on one Flask dashboard: a real MongoDB replica set driven from Flask, and Flask servers as peer-to-peer nodes, showing replication, stale reads, lost updates and rollbacks.</span></a>
   </div>
@@ -56,11 +158,27 @@
   <h2>Open decisions</h2>
   <ol class="prose decisions">
     <li><span class="tag-ok">[agreed Nov 10]</span> <b>Boundary:</b> six tables, one document per track.</li>
-    <li><span class="tag-open">[open, built as option 1]</span> <b><code>_id</code>:</b> use <code>_id = track_id</code> alone (the lecture allows custom identifiers with no extra field), or also keep a literal <code>track_id</code> field so a grader skimming for primary keys sees it.</li>
+    <li><span class="tag-open">[open, built as option 1]</span> <b><code>_id</code>:</b> use <code>_id = track_id</code> alone (the lecture allows custom identifiers with no extra field, and its worked example does exactly this), or also keep a literal <code>track_id</code> field so a grader skimming for primary keys sees it.</li>
     <li><span class="tag-open">[open]</span> <b>Flair scope:</b> Tier 1 (real replica set, Flask control panel) only, or Tiers 1 and 2 (plus Flask servers as peer-to-peer nodes). Either way it stays out of the graded zip.</li>
     <li><span class="tag-open">[open]</span> <b>Project 2 pattern:</b> carry over the answer key, the starter kit and the two PDFs (testing guide, use-case reference).</li>
     <li><span class="tag-ok">[agreed Nov 22]</span> <b>Companion server:</b> extend this repo, live query console first, deliverables and tests locked before the site. See <a href="../../index.html#p3/server" target="_top">Companion server</a>.</li>
   </ol>
 </div>
+<script>
+/* Fill each download button with the file's real size. GitHub Pages gzips text files, so a HEAD
+   response's content-length is the compressed size; when the response is compressed, fetch the file
+   and measure the decoded bytes instead. Falls back to "download" on any error. */
+function fmt(n) { return n < 1024 ? n + " B" : (n / 1024).toFixed(n < 10240 ? 1 : 0) + " KB"; }
+document.querySelectorAll("a.dl").forEach(function (a) {
+  var href = a.getAttribute("href"), out = a.querySelector(".sz");
+  fetch(href, { method: "HEAD", cache: "no-store" }).then(function (r) {
+    if (!r.ok) return;
+    var n = +r.headers.get("content-length");
+    if (n && !r.headers.get("content-encoding")) { out.textContent = fmt(n); return; }
+    return fetch(href, { cache: "no-store" }).then(function (g) { return g.arrayBuffer(); })
+      .then(function (b) { out.textContent = fmt(b.byteLength); });
+  }).catch(function () {});
+});
+</script>
 </body>
 </html>

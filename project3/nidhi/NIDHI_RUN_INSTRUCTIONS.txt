@@ -1,0 +1,211 @@
+===============================================================================
+ CROSSFADE | INFO 579 Project 3 | Run-it-locally instructions for Nidhi
+ info579_group_1 | Windows 11 | written Dec 11, 2026
+ Project 3 is due Sun Dec 13, 2026, 11:59 PM.
+ Web page with the same tasks: https://n-herling-mk1.github.io/INFO_579_Fa26_Proj1_CROSSFADE/#p3/nidhi
+===============================================================================
+
+WHAT THIS IS
+------------
+You will run our Project 3 submission and all 150 of our tests on your own
+laptop, then send Steve one small zip file of the results. Steve compares it
+with his own run. If both runs match, our submission works the same on two
+different machines.
+
+Nothing here changes the graded files. The tests create (and re-create) one
+database called "crossfade" on your local MongoDB. Nothing else is touched.
+
+Time needed: about 20-30 minutes the first time (mostly installing MongoDB),
+about 1 minute for the run itself.
+
+All commands below go in Windows PowerShell. Copy each block exactly.
+Lines starting with # are comments; you can paste them, PowerShell ignores them.
+
+
+-------------------------------------------------------------------------------
+ STEP 1 OF 6 - Check what is already installed
+-------------------------------------------------------------------------------
+Open Windows PowerShell (Start menu, type "PowerShell", press Enter) and run:
+
+    mongosh --version
+    py --version
+    Get-Service MongoDB
+
+  - If all three work (a version number, a Python version, and a line with
+    "Running"), skip to STEP 4.
+  - If any of them says "not recognized" or "Cannot find any service",
+    do STEP 2 (MongoDB) and/or STEP 3 (Python) for the missing piece.
+
+
+-------------------------------------------------------------------------------
+ STEP 2 OF 6 - Install MongoDB Server and mongosh (only if missing)
+-------------------------------------------------------------------------------
+2a. Open PowerShell AS ADMINISTRATOR: press Win+X, choose "Terminal (Admin)".
+    Check it really is admin (should print True):
+
+    ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+
+2b. Install the server, the shell and the tools:
+
+    $a = "--accept-package-agreements","--accept-source-agreements","-e"
+    winget install --id MongoDB.Server        @a
+    winget install --id MongoDB.Shell         @a
+    winget install --id MongoDB.DatabaseTools @a
+
+2c. Add them to your PATH (the installers do not do this):
+
+    $bins = Get-ChildItem "C:\Program Files\MongoDB","C:\Program Files\mongosh","$env:LOCALAPPDATA\Programs" -Recurse -Include mongod.exe,mongosh.exe,mongoimport.exe -EA 0 | % DirectoryName | Sort-Object -Unique
+    "found:"; $bins
+    $user = [Environment]::GetEnvironmentVariable("Path","User")
+    [Environment]::SetEnvironmentVariable("Path", ((($user -split ';') + $bins | ? { $_ }) | Select-Object -Unique) -join ';', "User")
+
+2d. CLOSE EVERY PowerShell / Terminal window (PATH only updates in new
+    windows), open a new normal PowerShell window, and check:
+
+    mongosh --version
+    Get-Service MongoDB
+    mongosh --quiet --eval "db.runCommand({ping:1})"
+
+    The last line must print:   { ok: 1 }
+
+    If Get-Service shows "Stopped": in an ADMIN window run   Start-Service MongoDB
+
+
+-------------------------------------------------------------------------------
+ STEP 3 OF 6 - Install Python (only if "py --version" failed)
+-------------------------------------------------------------------------------
+Install Python 3 from https://www.python.org/downloads/ (the Windows
+installer). It includes the "py" launcher our script uses. Do NOT use the
+Microsoft Store version of Python: it does not include "py".
+
+Then open a NEW PowerShell window and check:
+
+    py --version
+
+
+-------------------------------------------------------------------------------
+ STEP 4 OF 6 - Download the run-it-locally bundle into an empty folder
+-------------------------------------------------------------------------------
+This makes a folder on your Desktop called p3_check and downloads the bundle
+straight from our project site:
+
+    New-Item -ItemType Directory "$env:USERPROFILE\Desktop\p3_check" -Force | Out-Null
+    cd "$env:USERPROFILE\Desktop\p3_check"
+    Invoke-WebRequest "https://n-herling-mk1.github.io/INFO_579_Fa26_Proj1_CROSSFADE/project3/local_run/p3_local_run.zip" -OutFile .\p3_local_run.zip
+    (Get-Item .\p3_local_run.zip).Length
+
+The last line prints the file size. Steve's run used 345958. If yours is
+different, tell Steve the number (the site may have been updated); carry on.
+
+Unpack it and look inside:
+
+    Expand-Archive .\p3_local_run.zip -DestinationPath . -Force
+    cd .\p3_local_run
+    ls
+
+You should see 7 files:
+    compare_runs.ps1, p3_test_kit.zip, print_db.js, project03_info579_group_1.zip,
+    RUN_LOCAL.md, run_local.ps1, show.js
+
+
+-------------------------------------------------------------------------------
+ STEP 5 OF 6 - Run everything (one command)
+-------------------------------------------------------------------------------
+Still inside the p3_local_run folder:
+
+    powershell -ExecutionPolicy Bypass -File .\run_local.ps1 -Log
+
+It prints 9 numbered steps. What a good run looks like:
+
+    [1/9] ... ok
+    [2/9] lists the five graded files
+    [3/9] tracks: 15 documents (expected 15)
+    [4/9] skipped (add -PrintDb to print it)
+    [5/9] two blocks that start  ** [failure test - designed to fail] **
+          each ending with  (as expected)
+          These two commands FAIL ON PURPOSE (instructor-approved). That is
+          correct; it is not a problem with your setup.
+    [6/9] two more of those blocks, also (as expected)
+    [7/9] ok
+    [8/9] 150 test lines, ending   150 passed
+    [9/9] results files ... zipped: <path>\results\<YOURCOMPUTER>_<date>_<time>.zip
+    DONE: all selected tests passed (tests: all).
+
+A "1 warning" about anyio / CallSpec2 near the end is harmless; ignore it.
+
+If the run does NOT end with "all selected tests passed", do not try to fix
+anything: still go to STEP 6 and send the zip (if one was written) plus a
+screenshot or copy of the red/yellow lines. The point of this run is to see
+what happens on your machine, good or bad.
+
+
+-------------------------------------------------------------------------------
+ STEP 6 OF 6 - Send Steve the results zip
+-------------------------------------------------------------------------------
+Open the results folder:
+
+    explorer .\results
+
+Send Steve the ONE .zip file in it, named like
+    <YOURCOMPUTER>_<yyyyMMdd>_<HHmmss>.zip      (about 7-8 KB)
+
+It holds four small text files:
+    run_log.txt        everything that was shown on screen
+    environment.txt    your Windows / PowerShell / Python / MongoDB versions,
+                       the options used, and a fingerprint (SHA-256) of every
+                       file that was tested
+    test_results.txt   one line per test with its outcome
+    pytest_junit.xml   the test tool's own report
+It contains no passwords and nothing from outside this folder; it does show
+your computer name and Windows user name.
+
+Steve runs   compare_runs.ps1 -Mine <his zip> -Theirs <your zip>   which checks
+that both runs tested the same files, got the same 150 outcomes and the same
+four designed-to-fail error codes.
+
+In your message to Steve, please also say:
+    - whether the run ended with "DONE: all selected tests passed"
+    - anything that was confusing or did not match these instructions
+
+
+-------------------------------------------------------------------------------
+ IF SOMETHING GOES WRONG
+-------------------------------------------------------------------------------
+ What you see                                   What to do
+ ---------------------------------------------  ----------------------------------------
+ "mongosh" / "mongod" is not recognized         Do STEP 2c, then CLOSE ALL PowerShell
+                                                windows and open a new one.
+ STOP: mongosh is not on PATH                   Same as above.
+ STOP: the Python launcher 'py' is not on PATH  Do STEP 3 (python.org installer), new window.
+ STOP: MongoDB is not answering                 Admin window:  Start-Service MongoDB
+                                                then run STEP 5 again.
+ "running scripts is disabled on this system"   Use the exact command in STEP 5; the
+                                                "-ExecutionPolicy Bypass" part fixes it.
+ STOP: pip install failed                       Needs internet for the first run (it
+                                                installs pytest and pymongo). Check the
+                                                connection and run STEP 5 again.
+ Invoke-WebRequest fails                        Open the site and use the button instead:
+                                                https://n-herling-mk1.github.io/INFO_579_Fa26_Proj1_CROSSFADE/#p3/overview
+                                                ("Download the run-it-locally bundle"),
+                                                save it into the p3_check folder, rename it
+                                                to p3_local_run.zip if Windows added "(1)".
+ ReferenceError ... is not defined (when typing PowerShell drops inner double quotes.
+ your own mongosh --eval commands)              Use double quotes outside, single inside:
+                                                mongosh --eval "db.getSiblingDB('crossfade').tracks.countDocuments()"
+ Anything else                                  Send Steve the zip (if any) and a copy of
+                                                the screen. Do not try to fix test files.
+
+
+-------------------------------------------------------------------------------
+ OPTIONAL EXTRAS (not needed for the check)
+-------------------------------------------------------------------------------
+Inside p3_local_run you can also run:
+
+    powershell -ExecutionPolicy Bypass -File .\run_local.ps1 -Show       # also print every query's results
+    powershell -ExecutionPolicy Bypass -File .\run_local.ps1 -PrintDb    # also print the whole database
+
+The other tasks on the web page (T3: write the 7 find queries yourself; T4:
+pipelines) are separate practice. Instructions and starter files are on
+https://n-herling-mk1.github.io/INFO_579_Fa26_Proj1_CROSSFADE/#p3/nidhi
+
+===============================================================================
