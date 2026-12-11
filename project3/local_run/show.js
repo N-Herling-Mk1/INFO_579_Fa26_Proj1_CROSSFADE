@@ -1,5 +1,5 @@
 // =============================================================================
-// CROSSFADE · INFO 579 Project 3 · show.js  (not graded; a viewing aid)
+// CROSSFADE | INFO 579 Project 3 | show.js  (not graded; a viewing aid)
 // Runs one query file and prints what every find / aggregate in it returns.
 // mongosh --file runs the commands but prints nothing for them; this shim wraps
 // find() and aggregate() for this one run only (no file is changed), so each

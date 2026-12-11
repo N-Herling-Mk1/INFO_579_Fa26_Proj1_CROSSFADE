@@ -2,7 +2,7 @@
 
 INFO 579 (SQL/NoSQL Databases), Fall 2026. info579_group_1: Herling, Nathan; Pabari, Nidhi Nilesh. Due **Sun Dec 13, 2026, 11:59 PM**.
 
-**Status (Dec 11, 2026):** all five graded files are built and in the submission zip. 14 use cases (7 find, 7 pipelines) plus 4 designed-to-fail examples (instructor-approved, explicitly labelled): they run in a section at the end of each query file, each wrapped in `designedToFail()`, which catches the error and prints a three-line block: `** [failure test - designed to fail] **`, `(error code)===><tag> (<use case>): error <code> <codeName>`, `(error status)==>(as expected): <message>`. 150 tests (146 passed on MongoDB 8.0.23 on Dec 11; the 4 new ones for the live section, and the full suite on the local MongoDB 9.0.8 install, still to run). Partner tasks: site page `#p3/nidhi`. Site: [CROSSFADE, Project 3](https://n-herling-mk1.github.io/INFO_579_Fa26_Proj1_CROSSFADE/#p3).
+**Status (Dec 11, 2026):** all five graded files are built and in the submission zip. 14 use cases (7 find, 7 pipelines) plus 4 designed-to-fail examples (instructor-approved, explicitly labelled): they run in a section at the end of each query file, each wrapped in `designedToFail()`, which catches the error and prints a three-line block: `** [failure test - designed to fail] **`, `(error code)===><tag> (<use case>): error <code> <codeName>`, `(error status)==>(as expected): <message>`. 150 tests, all passed on MongoDB 9.0.8 (Windows) on Dec 11, 2026, from a fresh download of `local_run/p3_local_run.zip` against the files inside the submission zip. Partner tasks: site page `#p3/nidhi`. Site: [CROSSFADE, Project 3](https://n-herling-mk1.github.io/INFO_579_Fa26_Proj1_CROSSFADE/#p3).
 
 ## Deliverables (zipped as `submission/project03_info579_group_1.zip`)
 
@@ -26,7 +26,8 @@ deliverables/      the five graded files
 submission/        project03_info579_group_1.zip (the five files, flat)
 data/              p3_use_cases.json: the use cases, single source for the use-case page, PDF, queries page and tests
 tests/             pytest suite (150 tests, see tests/README.md) + p3_test_kit.zip (tests and every input, flat)
-local_run/         p3_local_run.zip (submission zip + test kit + run_local.ps1 + show.js + RUN_LOCAL.md): run everything on a fresh machine
+local_run/         p3_local_run.zip (submission zip + test kit + run_local.ps1 + show.js + print_db.js + RUN_LOCAL.md): run everything on a fresh machine;
+                   run_local.ps1 -Show / -PrintDb / -Only finds|aggs|fails|collection|none
 nidhi/             partner starter kit: NIDHI_TODO.md, nidhi_find_queries.js, nidhi_aggregate_pipelines.js, nidhi_kit.zip
 bson/              collection.bson: the same 15 documents as binary BSON (companion, not graded)
 brief/             info579_project03.pdf

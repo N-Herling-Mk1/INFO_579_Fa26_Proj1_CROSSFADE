@@ -25,7 +25,7 @@
   <h1>Local MongoDB setup</h1>
   <p class="group-line">Project 3 &middot; environment &middot; installed Nov 29, 2026 &middot; Windows laptop</p>
   <p class="lede">How MongoDB was installed natively on the Windows laptop with <code>winget</code>, how it was checked, and the problems hit along the way. It was first used to test the Unit 13 assignment, before any Project 3 run.</p>
-  <div class="callout pending"><p><strong>Installed and verified (Nov 29, 2026).</strong> MongoDB Server 9.0.8 runs as a Windows service, with mongosh 2.14.1 and Database Tools 100.20.1. The 80 Project 3 tests last passed on MongoDB 8.0 (Nov 22) and have <em>not</em> been re-run on 9.0.8 yet.</p></div>
+  <div class="callout"><p><strong>Installed and verified (Nov 29, 2026).</strong> MongoDB Server 9.0.8 runs as a Windows service, with mongosh 2.14.1 and Database Tools 100.20.1. <strong>Dec 11, 2026:</strong> all 150 Project 3 tests pass on it (Python 3.14.3), run from a fresh download of the run-it-locally bundle on the <a href="../../index.html#p3/overview" target="_top">Project 3 overview</a>; every designed-to-fail error code (51091, 51246, 15955, 2) confirmed on 9.0.8.</p></div>
 
   <div class="prose">
   <h2>What is installed</h2>
@@ -77,6 +77,9 @@ mongosh --quiet --eval "db.runCommand({ping:1})"     # { ok: 1 }</pre></li>
       <tr><td><code>mongosh --eval '... "$equipment" ...'</code> &rarr; <code>ReferenceError: $equipment is not defined</code></td>
           <td>Windows PowerShell 5.1 strips <code>"</code> characters inside an argument before passing it to an external program</td>
           <td>Run the command inside interactive <code>mongosh</code>, or put it in a <code>.js</code> file and use <code>--file</code></td></tr>
+      <tr><td><code>mongosh --eval 'db.getSiblingDB("crossfade")...'</code> &rarr; <code>ReferenceError: crossfade is not defined</code> (Dec 11)</td>
+          <td>The same quote stripping: mongosh receives <code>db.getSiblingDB(crossfade)</code></td>
+          <td>Double quotes outside, single inside: <code>mongosh --eval "db.getSiblingDB('crossfade').tracks.countDocuments()"</code></td></tr>
       <tr><td><code>clear</code> &rarr; <code>ReferenceError: clear is not defined</code> in mongosh</td>
           <td>mongosh has no <code>clear</code> command</td>
           <td><code>cls</code> or Ctrl+L</td></tr>
