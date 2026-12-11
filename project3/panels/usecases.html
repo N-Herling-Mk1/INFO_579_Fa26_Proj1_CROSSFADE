@@ -141,10 +141,13 @@
       <dt>MongoDB features</dt><dd><code>$regex</code> with <code>$options</code> <code>"i"</code>, <code>$or</code>, dot notation into the embedded artist</dd>
     </dl>
     <details><summary><code>F1</code> from find_queries.js</summary><pre>// [F1] UC-03 · requirements (a) $regex, (c) embedded document
+// Use case P3-UC-01: Search the catalogue by title or artist.
 // Catalogue search box. A listener types "static"; the search must match a
 // recording title or an artist's stage name, case-insensitively and anywhere in
 // the text, so new uploads by lesser-known artists surface as readily as hits.
 // The stage name is embedded in each track, so one query searches both.
+// Input: Search text "static".
+// Expected: 3 documents, _id 4817, 4818, 4821.
 db.tracks.find(
   { $or: [ { title: { $regex: "static", $options: "i" } },
            { "artist.stage_name": { $regex: "static", $options: "i" } } ] },
@@ -163,11 +166,14 @@ db.tracks.find(
       <dt>MongoDB features</dt><dd><code>$elemMatch</code> on model and entropy together, positional $ projection, NumberDecimal</dd>
     </dl>
     <details><summary><code>F2</code> from find_queries.js</summary><pre>// [F2] UC-10, UC-12 · requirements (b) $elemMatch, (c) embedded document, (d) positional $
+// Use case P3-UC-02: Fill a station that matches its blend and window.
 // Station candidates. A station runs on the production model (beardown_rrm) and
 // wants recordings that sit genuinely between genres: posterior entropy of at
 // least 0.6 under THAT model. $elemMatch makes both conditions hold on the same
 // score (not one score for the model and another for the entropy), and the
 // positional $ returns only that matching score instead of every model's score.
+// Input: Model beardown_rrm, posterior entropy &gt;= 0.6.
+// Expected: 2 documents, _id 4825, 4826.
 db.tracks.find(
   { scores: { $elemMatch: { "model.version_label": "beardown_rrm",
                             posterior_entropy: { $gte: NumberDecimal("0.6") } } } },
@@ -186,10 +192,13 @@ db.tracks.find(
       <dt>MongoDB features</dt><dd>dot notation on artist.verified and artist.country, <code>$in</code></dd>
     </dl>
     <details><summary><code>F3</code> from find_queries.js</summary><pre>// [F3] UC-02, UC-01 · requirement (c) query on embedded documents
+// Use case P3-UC-03: Route a royalty run to the processor's countries.
 // Payout run for the European payment processor. Royalties are routed by the
 // artist's country and only verified artists are paid, so the run filters on
 // two fields of the embedded artist document and returns what the payout file
 // needs: stage name, country and per-stream rate for each recording.
+// Input: Countries GB and DE, verified = true.
+// Expected: 4 documents, _id 4819, 4820, 4827, 4828.
 db.tracks.find(
   { "artist.verified": true, "artist.country": { $in: ["GB", "DE"] } },
   { title: 1, "artist.artist_id": 1, "artist.stage_name": 1, "artist.country": 1, "artist.payout_rate": 1 }
@@ -207,10 +216,13 @@ db.tracks.find(
       <dt>MongoDB features</dt><dd><code>$nor</code> over three conditions, one of them on the embedded artist</dd>
     </dl>
     <details><summary><code>F4</code> from find_queries.js</summary><pre>// [F4] UC-03, UC-04, UC-02 · requirements (c) embedded document, (e) $nor
+// Use case P3-UC-04: Pick the home page's featured shelf.
 // Featured-uploads shelf on the home page. A recording may be featured only if
 // NONE of the following holds: moderation rejected it, it is still waiting to be
 // scored (no genre placement to show), or its artist is unverified (cannot yet
 // be paid for the plays the shelf would bring).
+// Input: None.
+// Expected: 10 documents, _id 4817, 4818, 4819, 4820, 4821, 4822, 4825, 4826, 4827, 4828.
 db.tracks.find(
   { $nor: [ { ingest_status: "rejected" },
             { ingest_status: "awaiting scoring" },
@@ -230,11 +242,14 @@ db.tracks.find(
       <dt>MongoDB features</dt><dd><code>$elemMatch</code> on model and scored_on together, positional $ projection, ISODate</dd>
     </dl>
     <details><summary><code>F5</code> from find_queries.js</summary><pre>// [F5] UC-09, UC-08 · requirements (b) $elemMatch, (c) embedded document, (d) positional $
+// Use case P3-UC-05: Re-score after a model redeployment.
 // Re-score list for a model redeployment. Scores produced before a model
 // version's redeployment date must be recomputed with the new build. The ops
 // console passes the model and its redeployment date as parameters; here the
 // production model beardown_rrm is redeployed on 2026-04-01. $elemMatch keeps
 // model and date on the same score, and $ returns only the score to recompute.
+// Input: Model beardown_rrm, redeployed 2026-04-01.
+// Expected: 4 documents, _id 4820, 4822, 4823, 4824.
 db.tracks.find(
   { scores: { $elemMatch: { "model.version_label": "beardown_rrm",
                             scored_on: { $lt: ISODate("2026-04-01T00:00:00Z") } } } },
@@ -253,11 +268,14 @@ db.tracks.find(
       <dt>MongoDB features</dt><dd>dot notation on the embedded artist.artist<code>_id</code> (served by the index ix_artist<code>_id</code>)</dd>
     </dl>
     <details><summary><code>F6</code> from find_queries.js</summary><pre>// [F6] UC-03, UC-04 · requirement (c) query on embedded documents
+// Use case P3-UC-06: Show artists their own catalogue, whatever its stage.
 // Artist's own catalogue page in the artist product. An artist sees every upload
 // they have made, whatever its stage: scored, still waiting for the models, or
 // rejected by moderation, so they know what listeners can hear and what needs
 // attention. Filters on the embedded artist id (served by ix_artist_id); here
 // Saltmarsh Tapes (artist 1048) opens the page.
+// Input: Artist 1048 (Saltmarsh Tapes).
+// Expected: 3 documents, _id 4829, 4830, 4831.
 db.tracks.find(
   { "artist.artist_id": 1048 },
   { title: 1, release_date: 1, duration: 1, ingest_status: 1, "artist.stage_name": 1 }
@@ -275,11 +293,14 @@ db.tracks.find(
       <dt>MongoDB features</dt><dd><code>$not</code> around <code>$elemMatch</code> (no element matches), projection into an array of embedded documents</dd>
     </dl>
     <details><summary><code>F7</code> from find_queries.js</summary><pre>// [F7] UC-09, UC-04 · requirements (b) $elemMatch, (c) embedded document
+// Use case P3-UC-07: Queue recordings the production model has never scored.
 // Production-model coverage gap. Stations default to the production model
 // (beardown_rrm), so a streamable recording that this model has never scored
 // cannot be placed on most stations. List scored recordings with NO score from
 // beardown_rrm ($not around $elemMatch), with the versions that did score them,
 // so the ingest service queues them for the production model.
+// Input: Model beardown_rrm.
+// Expected: 3 documents, _id 4819, 4821, 4828.
 db.tracks.find(
   { ingest_status: "scored",
     scores: { $not: { $elemMatch: { "model.version_label": "beardown_rrm" } } } },
@@ -299,11 +320,15 @@ db.tracks.find(
       <dt>MongoDB features</dt><dd><code>$unwind</code>, <code>$group</code> with <code>$first</code>/<code>$sum</code>/<code>$avg</code>/<code>$max</code>, <code>$project</code> with <code>$round</code></dd>
     </dl>
     <details><summary><code>A1</code> from aggregate_pipelines.js</summary><pre>// [A1] UC-08 · requirements (a) $unwind, (b) $group with accumulators, (e) reshaping $project
+// Use case P3-UC-08: Weight each model version by its measured accuracy.
 // Model-version report. Several BEARDOWN versions are in service at once and
 // their outputs are weighted by holdout accuracy. For each version: how many
 // recordings it has scored, how confident it is on average (top probability),
 // how often it leaves a recording between genres (mean posterior entropy), and
 // its holdout accuracy, so the team can see whether accuracy and confidence agree.
+// Input: None.
+// Expected: 4 rows; _id in result order: beardown_3sec, beardown_rrm, beardown,
+//           beardown_rrm_cfg12.
 db.tracks.aggregate([
   { $unwind: "$scores" },
   { $group: {
@@ -333,12 +358,16 @@ db.tracks.aggregate([
       <dt>MongoDB features</dt><dd><code>$unwind</code>, <code>$match</code>, <code>$project</code> with <code>$filter</code>, <code>$map</code> and <code>$sortArray</code></dd>
     </dl>
     <details><summary><code>A2</code> from aggregate_pipelines.js</summary><pre>// [A2] UC-11, UC-12 · requirements (a) $unwind, (d) $project with $filter on an array, (e) reshaping $project
+// Use case P3-UC-09: Show genre chips on each recording's page.
 // Genre "fingerprint" chips on each recording's page. A recording between genres
 // is described by every genre that holds at least 0.10 of its probability under
 // the production model, not only by its top genre. $filter keeps those genres
 // from the ten-element probability array; $map turns them into chip labels,
 // strongest genre first.
 // Equal entropies are listed by track id, so the order never changes between runs.
+// Input: Model beardown_rrm, chip threshold 0.10.
+// Expected: 10 rows; track_id in result order: 4826, 4825, 4827, 4820, 4823, 4829, 4817, 4818,
+//           4822, 4824.
 db.tracks.aggregate([
   { $unwind: "$scores" },
   { $match: { "scores.model.version_label": "beardown_rrm" } },
@@ -369,11 +398,17 @@ db.tracks.aggregate([
       <dt>MongoDB features</dt><dd><code>$match</code>, <code>$project</code> building a nested card, <code>$size</code>, <code>$dateToString</code>, <code>$filter</code> + <code>$map</code> + <code>$first</code>, <code>$ifNull</code></dd>
     </dl>
     <details><summary><code>A3</code> from aggregate_pipelines.js</summary><pre>// [A3] UC-03, UC-11 · requirements (d) $project with $filter on an array, (e) $project that reshapes the output document
+// Use case P3-UC-10: Build the artist-facing track card.
 // Artist-facing track card in the artist analytics product. Reshape each scored
 // recording into the card the front end renders: who and what, running time in
 // minutes, release month, how many model versions have placed it, and the
 // production model's verdict lifted out of the scores array into one flat field
 // (null when beardown_rrm has not scored the recording yet).
+// Input: None (all scored recordings).
+// Expected: 13 rows; card.track in result order: Afterimage Club, Stahlwerk, Cathedral Static,
+//           Hymn for a Server Room, Glass Meridian, Second Weather, Marigold Dub, Plaza at
+//           Noon, Tapeworm Blues, Dust on the Dial, Harbour Lights Waltz, Copper Lanterns, Low
+//           Tide Signal.
 db.tracks.aggregate([
   { $match: { ingest_status: "scored" } },
   { $project: {
@@ -403,12 +438,17 @@ db.tracks.aggregate([
       <dt>MongoDB features</dt><dd><code>$unwind</code>; <code>$sortArray</code>, <code>$slice</code> and <code>$map</code> to pick the top two genres; <code>$concat</code> and <code>$arrayElemAt</code> to name the pair; <code>$group</code> with <code>$addToSet</code> and <code>$sum</code>; <code>$size</code></dd>
     </dl>
     <details><summary><code>A4</code> from aggregate_pipelines.js</summary><pre>// [A4] UC-10, UC-12, UC-11 · requirements (a) $unwind, (b) $group with accumulators, (e) reshaping $project
+// Use case P3-UC-11: Suggest station blends the catalogue can already fill.
 // Station blend suggestions. Listeners compose stations from genre blends; the
 // catalogue team suggests ready-made blends the catalogue can already fill. For
 // every model's score, take the recording's two strongest genres as a pair; group
 // by pair, counting the distinct recordings in it and how many model scores put
 // them there. A pair with several recordings that the models agree on is a station
 // the catalogue can sustain today.
+// Input: None (every model's scores).
+// Expected: 12 rows; blend in result order: disco + pop, hiphop + jazz, blues + jazz, blues +
+//           rock, classical + jazz, classical + metal, classical + pop, country + rock, disco +
+//           reggae, hiphop + reggae, metal + rock, blues + country.
 db.tracks.aggregate([
   { $unwind: "$scores" },
   { $project: {
@@ -443,10 +483,13 @@ db.tracks.aggregate([
       <dt>MongoDB features</dt><dd><code>$sort</code> before <code>$group</code> so <code>$push</code> keeps release order, <code>$group</code> with <code>$sum</code>/<code>$push</code>/<code>$addToSet</code>, <code>$project</code> reshaping, <code>$sortArray</code></dd>
     </dl>
     <details><summary><code>A5</code> from aggregate_pipelines.js</summary><pre>// [A5] UC-04 · requirements (b) $group with accumulators, (c) $group with $push, (e) reshaping $project
+// Use case P3-UC-12: Count recordings at each stage of the upload pipeline.
 // Upload pipeline dashboard. The ingest team's question from Project 1: how many
 // recordings sit at each stage of the upload pipeline? One row per stage with
 // the count, the titles in release order and the artists involved, so a stuck
 // stage and whose uploads are stuck in it show at a glance.
+// Input: None.
+// Expected: 3 rows; stage in result order: scored, awaiting scoring, rejected.
 db.tracks.aggregate([
   { $sort: { release_date: 1, _id: 1 } },
   { $group: {
@@ -475,11 +518,14 @@ db.tracks.aggregate([
       <dt>MongoDB features</dt><dd><code>$group</code> with <code>$ifNull</code> on the key, <code>$sum</code> over <code>$cond</code>, <code>$addToSet</code>; <code>$project</code> into a nested recordings object</dd>
     </dl>
     <details><summary><code>A6</code> from aggregate_pipelines.js</summary><pre>// [A6] UC-02, UC-01 · requirements (b) $group with accumulators, (e) reshaping $project
+// Use case P3-UC-13: Check payout readiness by country before a royalty run.
 // Payout readiness by country, before a royalty run. Payments are routed by the
 // artist's country and only verified artists are paid. For each country, count
 // the recordings whose plays can be paid now and those whose payouts are held
 // (unverified artist); recordings whose artist has no country on file cannot be
 // routed at all and are grouped under "(none)". Countries with held money first.
+// Input: None.
+// Expected: 7 rows; country in result order: (none), AU, CA, DE, GB, MX, US.
 db.tracks.aggregate([
   { $group: {
       _id: { $ifNull: ["$artist.country", "(none)"] },
@@ -506,11 +552,14 @@ db.tracks.aggregate([
       <dt>MongoDB features</dt><dd><code>$unwind</code>, <code>$match</code> on not-null, <code>$group</code> with <code>$first</code>/<code>$max</code>, <code>$sort</code>, <code>$bucket</code> with <code>$sum</code>/<code>$push</code></dd>
     </dl>
     <details><summary><code>A7</code> from aggregate_pipelines.js</summary><pre>// [A7] UC-08, UC-11 · requirements (a) $unwind, (b) $group with accumulators
+// Use case P3-UC-14: Measure how strongly model versions disagree.
 // How strongly do model versions disagree? Before setting the threshold for the
 // human review queue, the data team needs the spread of disagreement: take
 // each recording's largest model divergence, then bucket recordings by it. A
 // threshold should cut the long tail, not the bulk of the catalogue. Titles are
 // listed from least to most divergent within each bucket.
+// Input: Bucket edges 0, 0.02, 0.04, 0.06, 1.
+// Expected: 4 rows; _id in result order: 0, 0.02, 0.04, 0.06.
 db.tracks.aggregate([
   { $unwind: "$scores" },
   { $match: { "scores.model_divergence": { $ne: null } } },

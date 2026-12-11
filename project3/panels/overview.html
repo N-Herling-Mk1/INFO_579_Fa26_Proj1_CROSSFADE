@@ -123,14 +123,14 @@
   <table class="chk qc">
     <thead><tr><th></th><th>Check</th><th>Note</th></tr></thead>
     <tbody>
-      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">Our 83 tests pass on MongoDB 8.0</td><td class="how">run Dec 11 on the final 7 + 7; every command has its own planted bug, and all 14 are caught</td></tr>
+      <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">Our 146 tests pass on MongoDB 8.0</td><td class="how">run Dec 11 on the final 7 + 7, including 63 tests of the use cases against the files; every command has its own planted bug, and all 14 are caught. See <a href="../../index.html#p3/tests" target="_top">Tests</a></td></tr>
       <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">Four designed-to-fail examples (2 per query file), approved by the instructor</td><td class="how">in a labelled block comment at the end of each file, so the graded commands run clean; each error checked on MongoDB 8.0</td></tr>
       <tr class="ok"><td class="sts"><span class="st ok" title="done">&#10003;</span></td><td class="rq">Tie-break on the chips pipeline&rsquo;s <code>$sort</code> (now A2)</td><td class="how">equal entropies ordered by track id; the other two were cut</td></tr>
       <tr class="todo"><td class="sts"><span class="st todo">#_todo</span></td><td class="rq">Settle <code>_id</code>: keep <code>_id = track_id</code> alone, or also add a <code>track_id</code> field</td><td class="how">the lecture&rsquo;s worked example uses <code>_id</code> alone, as we built</td></tr>
       <tr class="todo"><td class="sts"><span class="st todo">#_todo</span></td><td class="rq">Load <code>collection.bson</code> with <code>mongorestore</code> on your machine</td><td class="how">built and round-trip checked here, but <code>mongorestore</code> was not available to test it</td></tr>
     </tbody>
   </table>
-  <p class="note">1 of 4 done. The Draft queries and Unit tests pages below still show the Nov 10 plan; the final queries are the files themselves.</p>
+  <p class="note">3 of 5 done. The Queries &amp; pipelines page shows both files as submitted; the Tests page describes every test.</p>
 
 
 
@@ -139,8 +139,8 @@
     <a href="../../index.html#p3/taskmap" target="_top"><b>Task map</b><span>The four graded tasks, each matched to the lecture slides and the homework (Units 11&ndash;15) it draws on.</span></a>
     <a href="../../index.html#p3/usecases" target="_top"><b>Use cases</b><span>7 use cases for the find requirements, 7 for the pipeline requirements, built on the Project 2 ones: which query or pipeline serves each one, the brief requirements it covers, expected outputs, and four use cases designed to throw errors. With a PDF.</span></a>
     <a href="../../index.html#p3/aggregate" target="_top"><b>Aggregate boundary</b><span>The Task 1 decision: one document per track. How we chose it (workload, five candidate roots, embed or reference), what stays outside, the stub document and the <code>collection.pdf</code> paragraph.</span></a>
-    <a href="../../index.html#p3/queries" target="_top"><b>Draft queries</b><span>Six <code>find</code> queries and six pipelines, each tied to a CROSSFADE use case, with the rubric items each one covers.</span></a>
-    <a href="../../index.html#p3/tests" target="_top"><b>Unit tests</b><span>Our own QC: every query checked against answers computed straight from data.xlsx, plus planted bugs.</span></a>
+    <a href="../../index.html#p3/queries" target="_top"><b>Queries &amp; pipelines</b><span>The 7 <code>find</code> queries and 7 pipelines exactly as submitted, each with its use case, requirements and expected result.</span></a>
+    <a href="../../index.html#p3/tests" target="_top"><b>Tests</b><span>146 Python tests in 4 files: the collection, the queries, planted bugs, and the use cases against the files. Every test described; downloadable kit.</span></a>
     <a href="../../index.html#p3/server" target="_top"><b>Companion server</b><span>Design intent (Nov 22): a local Docker + Flask site with a live query console that runs each submitted query against MongoDB and checks it against the independent answers.</span></a>
     <a href="../../index.html#p3/flair" target="_top"><b>Flair: a small cluster</b><span>Proposed, on one Flask dashboard: a real MongoDB replica set driven from Flask, and Flask servers as peer-to-peer nodes, showing replication, stale reads, lost updates and rollbacks.</span></a>
   </div>

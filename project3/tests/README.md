@@ -1,6 +1,6 @@
 # CROSSFADE Project 3 tests (MongoDB)
 
-These are our own QC; the brief doesn't ask for them. pytest + pymongo against a real `mongod`, with the query scripts run in `mongosh` through `capture.js`.
+These are our own QC; the brief doesn't ask for them. Full description, every test, and a downloadable kit: site page Project 3 > Tests (`#p3/tests`). pytest + pymongo against a real `mongod`, with the query scripts run in `mongosh` through `capture.js`.
 The expected answers come from `oracle.py`, which builds the documents again from `data.csv` in plain Python. It doesn't read the deliverables, the schema file or `build_collection.py`, so a failing test means the migration or a query disagrees with an independent account of the same data.
 
 | File | Tests | What it proves |
@@ -8,6 +8,7 @@ The expected answers come from `oracle.py`, which builds the documents again fro
 | `test_collection.py` | 37 | `collection.json` parses as Extended JSON. Every column of the 6 tables is at its level with the right BSON type and DECIMAL scale; no FK columns; PKs kept; values equal `data.csv`. `collection_creation.js` runs clean, twice, and leaves exactly `collection.json` (same values and types). The validator accepts a valid track and refuses 11 broken Project 1 rules (code 121). Indexes exist; a duplicate checksum is refused (E11000). |
 | `test_queries.py` | 32 | Per command: a tagged comment, use cases that exist in `use_cases.json`, and declared requirements (a)–(e) that it really uses, read from the captured filter/projection/pipeline. Every find has a filter and a projection; every pipeline has ≥2 counted stages. Results equal the oracle. Per file: 5–7 commands, tags in order, (a)–(e) all covered. The designed-to-fail examples at the end of each file sit in a block comment and are ignored. |
 | `test_mutants.py` | 14 | One planted bug per command (dropped `$elemMatch`, case-sensitive `$regex`, missing `$nor` branch, `$sum` for `$avg`, …). Each must be killed. A survivor means the sample data can't see that bug. |
+| `test_use_cases.py` | 63 | The 14 use cases in `p3_use_cases.json` against the files: 7 find + 7 pipeline use cases + 2 designed-to-fail per file; every requirement 1(a)–(e), 2(a)–(e) covered; each command is exactly one use case's command and its comment names it; claimed = declared = really-used requirements; each command returns the use case's expected rows (computed by `oracle.py`); each designed-to-fail example is in the file's block comment as written and raises the stated error code. |
 
 ## Run
 
@@ -19,7 +20,7 @@ py -m pip install -r project3/tests/requirements.txt
 docker run -d --name mongo8 -p 27017:27017 mongo:8     # or a local MongoDB Community install
 
 # from the repo root
-py -m pytest project3/tests                # all 83
+py -m pytest project3/tests                # all 146
 py -m pytest project3/tests -s             # also prints the (a)-(e) coverage map
 ```
 

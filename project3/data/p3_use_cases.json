@@ -21,7 +21,18 @@
       ],
       "input": "Search text \"static\".",
       "output": "3 recordings: 4817 Low Tide Signal and 4818 Copper Lanterns (stage name Velvet Static), 4821 Cathedral Static (title).",
-      "features": "$regex with $options \"i\", $or, dot notation into the embedded artist"
+      "features": "$regex with $options \"i\", $or, dot notation into the embedded artist",
+      "expect": {
+        "tag": "F1",
+        "rows": 3,
+        "key": "_id",
+        "ordered": false,
+        "values": [
+          4817,
+          4818,
+          4821
+        ]
+      }
     },
     {
       "id": "P3-UC-02",
@@ -44,7 +55,17 @@
       ],
       "input": "Model beardown_rrm, posterior entropy >= 0.6.",
       "output": "2 recordings, each with only its matching score: 4825 Marigold Dub (entropy 0.6107), 4826 Plaza at Noon (0.6721).",
-      "features": "$elemMatch on model and entropy together, positional $ projection, NumberDecimal"
+      "features": "$elemMatch on model and entropy together, positional $ projection, NumberDecimal",
+      "expect": {
+        "tag": "F2",
+        "rows": 2,
+        "key": "_id",
+        "ordered": false,
+        "values": [
+          4825,
+          4826
+        ]
+      }
     },
     {
       "id": "P3-UC-03",
@@ -65,7 +86,19 @@
       ],
       "input": "Countries GB and DE, verified = true.",
       "output": "4 recordings: 4819 Glass Meridian and 4820 Second Weather (Mara Quell, GB), 4827 Stahlwerk and 4828 Afterimage Club (Juno Fleet, DE).",
-      "features": "dot notation on artist.verified and artist.country, $in"
+      "features": "dot notation on artist.verified and artist.country, $in",
+      "expect": {
+        "tag": "F3",
+        "rows": 4,
+        "key": "_id",
+        "ordered": false,
+        "values": [
+          4819,
+          4820,
+          4827,
+          4828
+        ]
+      }
     },
     {
       "id": "P3-UC-04",
@@ -88,7 +121,25 @@
       ],
       "input": "None.",
       "output": "10 recordings. The 5 left out are by unverified artists (Tin Harbour, Saltmarsh Tapes); that also covers 4830 awaiting scoring and 4831 rejected.",
-      "features": "$nor over three conditions, one of them on the embedded artist"
+      "features": "$nor over three conditions, one of them on the embedded artist",
+      "expect": {
+        "tag": "F4",
+        "rows": 10,
+        "key": "_id",
+        "ordered": false,
+        "values": [
+          4817,
+          4818,
+          4819,
+          4820,
+          4821,
+          4822,
+          4825,
+          4826,
+          4827,
+          4828
+        ]
+      }
     },
     {
       "id": "P3-UC-05",
@@ -111,7 +162,19 @@
       ],
       "input": "Model beardown_rrm, redeployed 2026-04-01.",
       "output": "4 recordings, each with only its one stale score: 4824 Harbour Lights Waltz, 4822 Hymn for a Server Room, 4823 Dust on the Dial (all scored 2026-03-24), 4820 Second Weather (2026-03-31).",
-      "features": "$elemMatch on model and scored_on together, positional $ projection, ISODate"
+      "features": "$elemMatch on model and scored_on together, positional $ projection, ISODate",
+      "expect": {
+        "tag": "F5",
+        "rows": 4,
+        "key": "_id",
+        "ordered": false,
+        "values": [
+          4820,
+          4822,
+          4823,
+          4824
+        ]
+      }
     },
     {
       "id": "P3-UC-06",
@@ -132,7 +195,18 @@
       ],
       "input": "Artist 1048 (Saltmarsh Tapes).",
       "output": "3 uploads: 4829 Tapeworm Blues (scored), 4830 Brine (awaiting scoring), 4831 Untitled Loop 7 (rejected).",
-      "features": "dot notation on the embedded artist.artist_id (served by the index ix_artist_id)"
+      "features": "dot notation on the embedded artist.artist_id (served by the index ix_artist_id)",
+      "expect": {
+        "tag": "F6",
+        "rows": 3,
+        "key": "_id",
+        "ordered": false,
+        "values": [
+          4829,
+          4830,
+          4831
+        ]
+      }
     },
     {
       "id": "P3-UC-07",
@@ -154,7 +228,18 @@
       ],
       "input": "Model beardown_rrm.",
       "output": "3 recordings: 4819 Glass Meridian and 4821 Cathedral Static (scored by beardown and beardown_rrm_cfg12), 4828 Afterimage Club (beardown_rrm_cfg12 and beardown_3sec).",
-      "features": "$not around $elemMatch (no element matches), projection into an array of embedded documents"
+      "features": "$not around $elemMatch (no element matches), projection into an array of embedded documents",
+      "expect": {
+        "tag": "F7",
+        "rows": 3,
+        "key": "_id",
+        "ordered": false,
+        "values": [
+          4819,
+          4821,
+          4828
+        ]
+      }
     },
     {
       "id": "P3-UC-08",
@@ -176,7 +261,19 @@
       ],
       "input": "None.",
       "output": "4 versions by accuracy: beardown_3sec (4 scored, 0.7887), beardown_rrm (10, 0.7600), beardown (6, 0.7000), beardown_rrm_cfg12 (7, 0.6800). Model 3 scored nothing and does not appear.",
-      "features": "$unwind, $group with $first/$sum/$avg/$max, $project with $round"
+      "features": "$unwind, $group with $first/$sum/$avg/$max, $project with $round",
+      "expect": {
+        "tag": "A1",
+        "rows": 4,
+        "key": "_id",
+        "ordered": true,
+        "values": [
+          "beardown_3sec",
+          "beardown_rrm",
+          "beardown",
+          "beardown_rrm_cfg12"
+        ]
+      }
     },
     {
       "id": "P3-UC-09",
@@ -199,7 +296,25 @@
       ],
       "input": "Model beardown_rrm, chip threshold 0.10.",
       "output": "10 recordings (every beardown_rrm score), most between genres first: 4826 Plaza at Noon (disco, reggae), 4825 Marigold Dub (reggae, hiphop), ... Equal entropies are ordered by track id.",
-      "features": "$unwind, $match, $project with $filter, $map and $sortArray"
+      "features": "$unwind, $match, $project with $filter, $map and $sortArray",
+      "expect": {
+        "tag": "A2",
+        "rows": 10,
+        "key": "track_id",
+        "ordered": true,
+        "values": [
+          4826,
+          4825,
+          4827,
+          4820,
+          4823,
+          4829,
+          4817,
+          4818,
+          4822,
+          4824
+        ]
+      }
     },
     {
       "id": "P3-UC-10",
@@ -221,7 +336,28 @@
       ],
       "input": "None (all scored recordings).",
       "output": "13 cards; 3 (Afterimage Club, Cathedral Static, Glass Meridian) have production_verdict null because beardown_rrm has not scored them.",
-      "features": "$match, $project building a nested card, $size, $dateToString, $filter + $map + $first, $ifNull"
+      "features": "$match, $project building a nested card, $size, $dateToString, $filter + $map + $first, $ifNull",
+      "expect": {
+        "tag": "A3",
+        "rows": 13,
+        "key": "card.track",
+        "ordered": true,
+        "values": [
+          "Afterimage Club",
+          "Stahlwerk",
+          "Cathedral Static",
+          "Hymn for a Server Room",
+          "Glass Meridian",
+          "Second Weather",
+          "Marigold Dub",
+          "Plaza at Noon",
+          "Tapeworm Blues",
+          "Dust on the Dial",
+          "Harbour Lights Waltz",
+          "Copper Lanterns",
+          "Low Tide Signal"
+        ]
+      }
     },
     {
       "id": "P3-UC-11",
@@ -245,7 +381,27 @@
       ],
       "input": "None (every model's scores).",
       "output": "12 blends. Only disco + pop holds 2 recordings (Afterimage Club, Second Weather; 4 model votes). hiphop + jazz holds 1 recording that all 4 of its model scores agree on (Low Tide Signal). The other 10 hold 1 recording each, so today the catalogue can sustain one two-recording blend station.",
-      "features": "$unwind; $sortArray, $slice and $map to pick the top two genres; $concat and $arrayElemAt to name the pair; $group with $addToSet and $sum; $size"
+      "features": "$unwind; $sortArray, $slice and $map to pick the top two genres; $concat and $arrayElemAt to name the pair; $group with $addToSet and $sum; $size",
+      "expect": {
+        "tag": "A4",
+        "rows": 12,
+        "key": "blend",
+        "ordered": true,
+        "values": [
+          "disco + pop",
+          "hiphop + jazz",
+          "blues + jazz",
+          "blues + rock",
+          "classical + jazz",
+          "classical + metal",
+          "classical + pop",
+          "country + rock",
+          "disco + reggae",
+          "hiphop + reggae",
+          "metal + rock",
+          "blues + country"
+        ]
+      }
     },
     {
       "id": "P3-UC-12",
@@ -267,7 +423,18 @@
       ],
       "input": "None.",
       "output": "3 stages: scored 13 (7 artists), awaiting scoring 1 (Brine), rejected 1 (Untitled Loop 7); both of the last two are Saltmarsh Tapes uploads.",
-      "features": "$sort before $group so $push keeps release order, $group with $sum/$push/$addToSet, $project reshaping, $sortArray"
+      "features": "$sort before $group so $push keeps release order, $group with $sum/$push/$addToSet, $project reshaping, $sortArray",
+      "expect": {
+        "tag": "A5",
+        "rows": 3,
+        "key": "stage",
+        "ordered": true,
+        "values": [
+          "scored",
+          "awaiting scoring",
+          "rejected"
+        ]
+      }
     },
     {
       "id": "P3-UC-13",
@@ -289,7 +456,22 @@
       ],
       "input": "None.",
       "output": "7 rows: (none) 3 held (Saltmarsh Tapes), AU 2 held (Tin Harbour), then CA, DE, GB, MX and US with 2 payable each.",
-      "features": "$group with $ifNull on the key, $sum over $cond, $addToSet; $project into a nested recordings object"
+      "features": "$group with $ifNull on the key, $sum over $cond, $addToSet; $project into a nested recordings object",
+      "expect": {
+        "tag": "A6",
+        "rows": 7,
+        "key": "country",
+        "ordered": true,
+        "values": [
+          "(none)",
+          "AU",
+          "CA",
+          "DE",
+          "GB",
+          "MX",
+          "US"
+        ]
+      }
     },
     {
       "id": "P3-UC-14",
@@ -311,7 +493,19 @@
       ],
       "input": "Bucket edges 0, 0.02, 0.04, 0.06, 1.",
       "output": "12 recordings with a divergence: below 0.02: 1 (Low Tide Signal); 0.02-0.04: 5; 0.04-0.06: 5; 0.06 and up: 1 (Cathedral Static). A threshold at 0.06 flags only the outlier; at 0.04 it would send half the catalogue to review.",
-      "features": "$unwind, $match on not-null, $group with $first/$max, $sort, $bucket with $sum/$push"
+      "features": "$unwind, $match on not-null, $group with $first/$max, $sort, $bucket with $sum/$push",
+      "expect": {
+        "tag": "A7",
+        "rows": 4,
+        "key": "_id",
+        "ordered": true,
+        "values": [
+          "0",
+          "0.02",
+          "0.04",
+          "0.06"
+        ]
+      }
     },
     {
       "id": "P3-UC-15",
@@ -333,7 +527,10 @@
       "lesson": "Escape user text before building a $regex (or search a text index), so input such as ( [ * + ? is matched literally.",
       "features": "$regex",
       "code": "// [EF1] UC-03 · DESIGNED TO FAIL (error 51091): raw user input in $regex\ndb.tracks.find(\n  { $or: [ { title: { $regex: \"(static\", $options: \"i\" } },\n           { \"artist.stage_name\": { $regex: \"(static\", $options: \"i\" } } ] },\n  { title: 1, \"artist.stage_name\": 1 }\n);",
-      "covers": []
+      "covers": [],
+      "expect": {
+        "error_code": 51091
+      }
     },
     {
       "id": "P3-UC-16",
@@ -355,7 +552,10 @@
       "lesson": "Positional $ needs a condition on the same array in the filter, as F2 and F5 have.",
       "features": "positional $ projection",
       "code": "// [EF2] UC-09 · DESIGNED TO FAIL (error 51246): positional $ with no array condition\ndb.tracks.find(\n  { title: \"Copper Lanterns\" },\n  { title: 1, \"scores.$\": 1 }\n);",
-      "covers": []
+      "covers": [],
+      "expect": {
+        "error_code": 51246
+      }
     },
     {
       "id": "P3-UC-17",
@@ -377,7 +577,10 @@
       "lesson": "Use _id: null for one overall total, or a field path such as \"$scores.model.version_label\" for one row per version (as A1 does).",
       "features": "$unwind, $group",
       "code": "// [EA1] UC-08 · DESIGNED TO FAIL (error 15955): $group without _id\ndb.tracks.aggregate([\n  { $unwind: \"$scores\" },\n  { $group: { tracks_scored: { $sum: 1 },\n              mean_entropy: { $avg: \"$scores.posterior_entropy\" } } }\n]);",
-      "covers": []
+      "covers": [],
+      "expect": {
+        "error_code": 15955
+      }
     },
     {
       "id": "P3-UC-18",
@@ -399,7 +602,10 @@
       "lesson": "Match ingest_status \"scored\" first, or guard the divisor with $cond, so empty score arrays never reach $divide.",
       "features": "$match, $project, $divide, $size",
       "code": "// [EA2] UC-04 · DESIGNED TO FAIL (error 2, BadValue): $divide by an empty scores array\ndb.tracks.aggregate([\n  { $match: { ingest_status: { $ne: \"rejected\" } } },\n  { $project: { title: 1,\n                seconds_per_score: { $divide: [\"$duration\", { $size: \"$scores\" }] } } },\n  { $sort: { seconds_per_score: -1 } }\n]);",
-      "covers": []
+      "covers": [],
+      "expect": {
+        "error_code": 2
+      }
     }
   ],
   "outside": [

@@ -14,6 +14,7 @@ folder holding the test kit plus the deliverables downloaded from the site:
     find_queries.js           Task 3
     aggregate_pipelines.js    Task 4
     use_cases.json            the Project 1 use cases (comes with the test kit)
+    p3_use_cases.json         the Project 3 use cases (comes with the test kit)
 
 Connection: CROSSFADE_MONGO_URI (default mongodb://127.0.0.1:27017); mongosh from CROSSFADE_MONGOSH
 or PATH. The tests DROP and rebuild the `crossfade` database on that server.
@@ -41,6 +42,7 @@ CANDIDATES = {
     "finds": ("CROSSFADE_FINDS", "find_queries.js", "project3/deliverables/find_queries.js"),
     "aggs": ("CROSSFADE_AGGS", "aggregate_pipelines.js", "project3/deliverables/aggregate_pipelines.js"),
     "use_cases": ("CROSSFADE_USE_CASES", "use_cases.json", "project2/data/use_cases.json"),
+    "p3_use_cases": ("CROSSFADE_P3_USE_CASES", "p3_use_cases.json", "project3/data/p3_use_cases.json"),
 }
 
 
