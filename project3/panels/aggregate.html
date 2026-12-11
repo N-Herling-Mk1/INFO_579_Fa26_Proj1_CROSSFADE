@@ -39,6 +39,15 @@
   .defn ul { margin: 6px 0; padding-left: 18px; }
   .defn .src { font: 12px var(--mono); color: var(--ink-2); }
   h2.top-h { font-size: 22px; margin: 26px 0 8px; }
+  table.outline { border-collapse: collapse; width: 100%; max-width: 1240px; font-size: 14px; margin: 8px 0 14px; }
+  table.outline th { font: 600 12px var(--body); color: var(--ink-2); background: #f3f7fa; text-align: left; padding: 7px 10px; border: 1px solid var(--rule); }
+  table.outline td { padding: 8px 10px; border: 1px solid var(--rule); vertical-align: top; line-height: 1.5; }
+  table.outline td.n { font: 600 13px var(--mono); color: var(--cyan); width: 1%; text-align: center; }
+  table.outline td.sen { width: 50%; }
+  table.outline td.syn { color: var(--ink-2); }
+  table.outline td.lnk { white-space: nowrap; font: 13px var(--mono); width: 1%; }
+  table.outline tr.grp td { background: #f2fbff; font: 600 12px var(--mono); color: var(--cyan); letter-spacing: .04em; text-transform: uppercase; }
+  .top-dl { margin: 4px 0 6px; }
   h2.part { border-top: 2px solid var(--cyan); padding-top: 14px; margin-top: 30px; }
   .prose { max-width: 1240px; }
   .prose table { width: 100%; font-size: 14px; }
@@ -50,7 +59,12 @@
 <div class="panel wide">
   <h1>Aggregate boundary</h1>
   <p class="group-line">Project 3 &middot; Task 1 &middot; decided Nov 10, 2026 &middot; built into <code>collection.json</code> Nov 22, 2026</p>
-  <p class="lede">The top of this page is our aggregate boundary: what an aggregate boundary is, the boundary we drew, and the paragraph that motivates it in <code>collection.pdf</code>. The rest of the page is the decision process behind it.</p>
+  <p class="lede">The top of this page is our aggregate boundary: what an aggregate boundary is, the boundary we drew, and <code>collection.pdf</code> sentence by sentence. The rest of the page is the decision process behind it.</p>
+  <div class="toolbar top-dl">
+    <a class="btn primary" href="../deliverables/collection.pdf" download>Download collection.pdf</a>
+    <a class="btn" href="../deliverables/collection.pdf" target="_blank" rel="noopener">Open collection.pdf</a>
+    <a class="btn" href="../deliverables/collection.json" download>Download collection.json</a>
+  </div>
 
   <div class="defn" id="definition">
     <h2>What an aggregate boundary is</h2>
@@ -66,12 +80,24 @@
 
   <h2 class="top-h" id="ours">Our aggregate boundary</h2>
   <div class="callout"><p><strong>Decision: one document per track.</strong> Six Project 1 tables, joined by foreign keys, are denormalized into one <code>tracks</code> collection: <code>track</code> (the root), <code>artist</code>, <code>track_score</code>, <code>scoring_model</code>, <code>genre_probability</code> and <code>genre</code>. <code>play</code> and the listener-side tables (<code>listener</code>, <code>station</code>, <code>station_blend</code>) stay outside.</p></div>
-  <blockquote class="motiv">CROSSFADE places independent recordings between genres: each upload is scored by several BEARDOWN model versions, and each score is a ten-genre probability distribution with its entropy and divergence. We drew the aggregate boundary around the track, because that is the unit the business writes and reads as a whole. The ingest service writes a recording once, together with every model's score and that score's genre probabilities (track &rarr; track_score &rarr; genre_probability), and the two services that earn revenue read it back the same way: station matching takes one recording and its score under the station's model to test the blend and ambiguity window, and the artist product shows a recording with its artist and every model's verdict. Embedding those rows removes the three-table join from every station refill. The artist, scoring_model and genre rows are copied into each document; they are small reference rows that change rarely, so the duplication is cheap, and it lets payout runs filter by the artist's country and verification without a lookup. The aggregate stays bounded (a handful of scores per track, exactly ten probabilities per score). play is left out because it grows with every listen, which would make the document an unbounded array; listeners, stations and blends form a separate, listener-centred aggregate.</blockquote>
-  <p class="note">This is the motivation paragraph of <code>deliverables/collection.pdf</code> (Task 1); it appears again in <a href="#motivation">&sect;6</a> with each claim traced to the step that argues it.</p>
-  <div class="toolbar">
-    <a class="btn" href="../deliverables/collection.pdf" target="_blank" rel="noopener">Open collection.pdf</a>
-    <a class="btn" href="../design/example_document_4818.json" download>Download the stub document (track 4818)</a>
-  </div>
+  <p>Each sentence of <code>collection.pdf</code>, in order, with what we picked or did and where it is argued in depth below.</p>
+  <table class="outline">
+    <thead><tr><th>#</th><th>Sentence in collection.pdf</th><th>What we picked / did</th><th>In depth</th></tr></thead>
+    <tbody>
+      <tr class="grp"><td colspan="4">The business (Project 1)</td></tr>
+      <tr><td class="n">1</td><td class="sen">CROSSFADE is a streaming service for independent artists whose catalogue is indexed by where a recording sits <i>between</i> genres rather than by a single genre label.</td><td class="syn"><b>Context.</b> The Project 1 business plan, unchanged.</td><td class="lnk"><a href="../../index.html#p1/requirements" target="_top">P1 requirements</a></td></tr>
+      <tr><td class="n">2</td><td class="sen">Every upload is scored at ingest by versions of BEARDOWN, the genre classifier built in INFO 510 and extended into five deployed versions in the INFO 698 capstone FORGE; each score is a ten-genre probability distribution with its entropy and divergence.</td><td class="syn"><b>History.</b> The scoring models are real; their five versions are the <code>scoring_model</code> rows, and each score is a <code>track_score</code> row with ten <code>genre_probability</code> rows.</td><td class="lnk"><a href="../../index.html#p1/requirements" target="_top">P1 background</a></td></tr>
+      <tr><td class="n">3</td><td class="sen">Listeners build stations from a target blend and an ambiguity window, and artists are paid a royalty per stream.</td><td class="syn"><b>The two revenue flows</b> the data must serve: station refills and per-stream payouts.</td><td class="lnk"><a href="#step1">Step 1</a></td></tr>
+      <tr><td class="n">4</td><td class="sen">Project 1 designed the relational database for this plan (ten tables) and Project 2 implemented it in MySQL; Project 3 moves part of it into MongoDB.</td><td class="syn"><b>Where Project 3 sits.</b> Same business, third database; we migrate part of the schema, not all ten tables.</td><td class="lnk"><a href="../../index.html#p1" target="_top">P1</a> &middot; <a href="../../index.html#p2" target="_top">P2</a></td></tr>
+      <tr class="grp"><td colspan="4">Aggregate boundary and motivation</td></tr>
+      <tr><td class="n">5</td><td class="sen">We drew the aggregate boundary around the <b>track</b>: one document per recording holds its artist, every model's score, each score's model and top genre, and the ten genre probabilities under each score, so six Project 1 tables become one <code>tracks</code> collection.</td><td class="syn"><b>Picked:</b> <code>track</code> as the root; 6 tables &rarr; 1 collection, 15 documents. Chosen over four other roots.</td><td class="lnk"><a href="#step2">Step 2</a> &middot; <a href="#boundary">&sect;2</a></td></tr>
+      <tr><td class="n">6</td><td class="sen">The track is the unit the business writes and reads as a whole: ingest writes a recording once with all its scores (<i>track</i> &rarr; <i>track_score</i> &rarr; <i>genre_probability</i>), and station matching reads one recording with its score under the station's model, so embedding removes the three-table join from every station refill.</td><td class="syn"><b>Why:</b> the workload. Written once at ingest, read whole on every refill; the join goes away.</td><td class="lnk"><a href="#step1">Step 1</a></td></tr>
+      <tr><td class="n">7</td><td class="sen">The <i>artist</i>, <i>scoring_model</i> and <i>genre</i> rows are copied into each document because they are small and change rarely or never, which also lets payout runs filter by an artist's country and verification without a lookup.</td><td class="syn"><b>Picked:</b> embed copies of the reference rows instead of referencing them. Cost noted: an artist change is an <code>updateMany</code>.</td><td class="lnk"><a href="#step3">Step 3</a></td></tr>
+      <tr><td class="n">8</td><td class="sen">Every array is bounded (one score per model, exactly ten probabilities per score), so <i>play</i>, which grows with every listen, stays outside with the listener, station and blend tables as a separate, listener-centred aggregate.</td><td class="syn"><b>Checked:</b> no unbounded arrays. <b>Left out:</b> <code>play</code> and the listener side.</td><td class="lnk"><a href="#step4">Step 4</a> &middot; <a href="#outside">&sect;3</a></td></tr>
+      <tr class="grp"><td colspan="4">Place in the business plan</td></tr>
+      <tr><td class="n">9</td><td class="sen">This collection is the catalogue behind the station service: a recording becomes one complete document the moment it is scored, so a track uploaded an hour ago can be matched to a station as readily as one with a million plays.</td><td class="syn"><b>Fit:</b> the catalogue store for stations; it delivers the Project 1 promise that a new upload is as recommendable as a hit.</td><td class="lnk"><a href="#step1">Step 1</a> &middot; <a href="../../index.html#p1/requirements" target="_top">P1 overview</a></td></tr>
+    </tbody>
+  </table>
 
   <div class="stats">
     <div><b>6</b><span>tables in the boundary (brief: &ge; 3)</span></div>
@@ -88,7 +114,7 @@
     <a href="#outside">3&nbsp;What stays outside</a>
     <a href="#types">4&nbsp;BSON types</a>
     <a href="#stub">5&nbsp;Stub document</a>
-    <a href="#motivation">6&nbsp;Motivation (collection.pdf)</a>
+    <a href="#motivation">6&nbsp;collection.pdf in full</a>
     <a href="#log">7&nbsp;Decision log</a>
   </nav>
 
@@ -99,7 +125,7 @@
   <h2 id="process">1. How we got there</h2>
   <p>We followed the four-step schema design process from the Unit 11 <i>MongoDB: Data Modeling</i> slides (p5): identify the workload, map the relationships, apply patterns while avoiding anti-patterns, and create indexes. The last check was against the brief's own rules. As the Unit 11 overview puts it, boundaries depend &ldquo;on how we will access and manipulate the data&rdquo; (p8), so the workload comes first.</p>
 
-  <p class="step">Step 1 &middot; Workload</p>
+  <p class="step" id="step1">Step 1 &middot; Workload</p>
   <h3>What the business does most</h3>
   <p>These operations come from the Project 1 requirements analysis, through the use cases (<code>UC-##</code>) we drew from it for Project 2.</p>
   <table>
@@ -116,7 +142,7 @@
   </table>
   <p>The data clusters around two centres. The <b>track</b> is written once at ingest and read on every station refill. The <b>listener</b> side takes a write on every listen. That leaves one aggregate per centre to choose between.</p>
 
-  <p class="step">Step 2 &middot; Candidate roots</p>
+  <p class="step" id="step2">Step 2 &middot; Candidate roots</p>
   <h3>Five roots, compared</h3>
   <p>A use case counts as <em>fully inside</em> when every table it needs is in the aggregate (counted from <code>project2/data/use_cases.json</code>). The count was not what decided it; the last column says what did.</p>
   <table>
@@ -130,7 +156,7 @@
     </tbody>
   </table>
 
-  <p class="step">Step 3 &middot; Map relationships</p>
+  <p class="step" id="step3">Step 3 &middot; Map relationships</p>
   <h3>Embed or reference, one relationship at a time</h3>
   <p>The test comes from the slides. Embedding is the preferred approach and lets related data be read and written in one operation (p9). References are for data that is updated frequently, queried on its own, or part of a complex many-to-many relationship (p11).</p>
   <table>
@@ -147,7 +173,7 @@
   </table>
   <p class="note">The copies add up to 27 <code>scoring_model</code> copies and 297 <code>genre</code> copies (11 per score) across 15 documents. That is acceptable only because those tables never change. If they did, this row of decisions would flip to references.</p>
 
-  <p class="step">Step 4 &middot; Anti-patterns (p28) and indexes (p29)</p>
+  <p class="step" id="step4">Step 4 &middot; Anti-patterns (p28) and indexes (p29)</p>
   <table>
     <thead><tr><th>Anti-pattern</th><th>Here</th></tr></thead>
     <tbody>
@@ -159,7 +185,7 @@
     </tbody>
   </table>
 
-  <p class="step">Step 5 &middot; The brief</p>
+  <p class="step" id="step5">Step 5 &middot; The brief</p>
   <table>
     <thead><tr><th>Brief requires</th><th>Ours</th><th>Checked by (<code>project3/tests/test_collection.py</code>)</th></tr></thead>
     <tbody>
@@ -251,19 +277,14 @@
   <pre class="doc" id="doc">Loading ../design/example_document_4818.json&hellip;</pre>
 
   <div class="prose">
-  <h2 id="motivation">6. Motivation: <code>collection.pdf</code></h2>
-  <p>The brief asks for &ldquo;a short paragraph&rdquo; that motivates the boundary through its use in the business plan. This is the paragraph in <code>deliverables/collection.pdf</code>. The PDF also has a table of tables and dropped keys, and the counts.</p>
-  <blockquote class="motiv" id="motiv">CROSSFADE places independent recordings between genres: each upload is scored by several BEARDOWN model versions, and each score is a ten-genre probability distribution with its entropy and divergence. We drew the aggregate boundary around the track, because that is the unit the business writes and reads as a whole. The ingest service writes a recording once, together with every model's score and that score's genre probabilities (track &rarr; track_score &rarr; genre_probability), and the two services that earn revenue read it back the same way: station matching takes one recording and its score under the station's model to test the blend and ambiguity window, and the artist product shows a recording with its artist and every model's verdict. Embedding those rows removes the three-table join from every station refill. The artist, scoring_model and genre rows are copied into each document; they are small reference rows that change rarely, so the duplication is cheap, and it lets payout runs filter by the artist's country and verification without a lookup. The aggregate stays bounded (a handful of scores per track, exactly ten probabilities per score). play is left out because it grows with every listen, which would make the document an unbounded array; listeners, stations and blends form a separate, listener-centred aggregate.</blockquote>
-  <table>
-    <thead><tr><th>Claim in the paragraph</th><th>Where it is argued above</th></tr></thead>
-    <tbody>
-      <tr><td>The track is the unit written and read as a whole</td><td>Step 1 (ingest, station refill)</td></tr>
-      <tr><td>Removes the three-table join from every refill</td><td>Step 1; Unit 11 p10, MongoDB p9</td></tr>
-      <tr><td>Reference rows are copied; the duplication is cheap</td><td>Step 3 (copy counts, and the artist cost)</td></tr>
-      <tr><td>Bounded</td><td>Step 4 (unbounded arrays, bloated documents)</td></tr>
-      <tr><td><code>play</code> left out; a listener-centred aggregate elsewhere</td><td>Step 2 (listener and play roots), &sect;3</td></tr>
-    </tbody>
-  </table>
+  <h2 id="motivation">6. <code>collection.pdf</code> in full</h2>
+  <p>The Task 1 text as it appears in <code>deliverables/collection.pdf</code> (rebuilt Dec 10, 2026). The PDF (one page) also shows the BEARDOWN, FORGE and CROSSFADE images, the table of tables and dropped keys, and the counts. The brief asks for a short paragraph motivating the boundary through the business plan; that is the second part, with the business plan first for context and one sentence on fit last.</p>
+  <h3>The business (Project 1)</h3>
+  <blockquote class="motiv">CROSSFADE is a streaming service for independent artists whose catalogue is indexed by where a recording sits <i>between</i> genres rather than by a single genre label. Every upload is scored at ingest by versions of BEARDOWN, the genre classifier built in INFO 510 and extended into five deployed versions in the INFO 698 capstone FORGE; each score is a ten-genre probability distribution with its entropy and divergence. Listeners build stations from a target blend and an ambiguity window, and artists are paid a royalty per stream. Project 1 designed the relational database for this plan (ten tables) and Project 2 implemented it in MySQL; Project 3 moves part of it into MongoDB.</blockquote>
+  <h3>Aggregate boundary and motivation</h3>
+  <blockquote class="motiv">We drew the aggregate boundary around the <b>track</b>: one document per recording holds its artist, every model's score, each score's model and top genre, and the ten genre probabilities under each score, so six Project 1 tables become one <code>tracks</code> collection. The track is the unit the business writes and reads as a whole: ingest writes a recording once with all its scores (<i>track</i> &rarr; <i>track_score</i> &rarr; <i>genre_probability</i>), and station matching reads one recording with its score under the station's model, so embedding removes the three-table join from every station refill. The <i>artist</i>, <i>scoring_model</i> and <i>genre</i> rows are copied into each document because they are small and change rarely or never, which also lets payout runs filter by an artist's country and verification without a lookup. Every array is bounded (one score per model, exactly ten probabilities per score), so <i>play</i>, which grows with every listen, stays outside with the listener, station and blend tables as a separate, listener-centred aggregate.</blockquote>
+  <h3>Place in the business plan</h3>
+  <blockquote class="motiv">This collection is the catalogue behind the station service: a recording becomes one complete document the moment it is scored, so a track uploaded an hour ago can be matched to a station as readily as one with a million plays.</blockquote>
   </div>
   <div class="toolbar">
     <a class="btn" href="../deliverables/collection.pdf" target="_blank" rel="noopener">Open collection.pdf</a>
@@ -278,6 +299,7 @@
       <tr><td>Nov 10, 2026</td><td>Six-table, one-document-per-track boundary proposed and agreed; &ldquo;related&rdquo; pinned to FK&nbsp;&rarr;&nbsp;PK links; diagram and stub document built.</td></tr>
       <tr><td>Nov 22, 2026</td><td>Built into <code>collection.json</code>, <code>collection.pdf</code> and <code>collection_creation.js</code>; checked by <code>project3/tests/</code>.</td></tr>
       <tr><td>Dec 10, 2026</td><td>This page: the decision written up with the lecture's four steps, the candidate roots, and the embed-or-reference test.</td></tr>
+      <tr><td>Dec 10, 2026</td><td><code>collection.pdf</code> rewritten in three parts: the Project 1 business plan (with the BEARDOWN, FORGE and CROSSFADE images), the boundary and its motivation, and one sentence on its place in the business plan; still one page. Rebuilt by <code>python project3/scripts/build_collection_pdf.py</code>; the top of this page mirrors it sentence by sentence.</td></tr>
     </tbody>
   </table>
   </div>
