@@ -11,7 +11,7 @@
 
 db = db.getSiblingDB("crossfade");
 
-// [A1] UC-08 · requirements (a) $unwind, (b) $group with accumulators
+// [A1] UC-08 · requirements (a) $unwind, (b) $group with accumulators, (e) reshaping $project
 // Model-version report. Several BEARDOWN versions are in service at once and
 // their outputs are weighted by holdout accuracy. For each version: how many
 // recordings it has scored, how confident it is on average (top probability),
@@ -34,28 +34,13 @@ db.tracks.aggregate([
   { $sort: { holdout_accuracy: -1, _id: 1 } }
 ]);
 
-// [A2] UC-11, UC-05 · requirements (a) $unwind, (c) $group with $push
-// Genre shelves for the browse page. Under the production model (beardown_rrm),
-// group recordings by their top genre and push each recording onto its genre's
-// shelf with the confidence of that placement, so the shelf can list its most
-// clearly placed recordings first.
-db.tracks.aggregate([
-  { $unwind: "$scores" },
-  { $match: { "scores.model.version_label": "beardown_rrm" } },
-  { $sort: { "scores.top_probability": -1 } },
-  { $group: {
-      _id: "$scores.top_genre.name",
-      recordings: { $push: { track_id: "$_id", title: "$title", top_probability: "$scores.top_probability" } },
-      shelf_size: { $sum: 1 } } },
-  { $sort: { shelf_size: -1, _id: 1 } }
-]);
-
-// [A3] UC-11, UC-12 · requirement (d) $project with $filter on an array
+// [A2] UC-11, UC-12 · requirements (a) $unwind, (d) $project with $filter on an array, (e) reshaping $project
 // Genre "fingerprint" chips on each recording's page. A recording between genres
 // is described by every genre that holds at least 0.10 of its probability under
 // the production model, not only by its top genre. $filter keeps those genres
 // from the ten-element probability array; $map turns them into chip labels,
 // strongest genre first.
+// Equal entropies are listed by track id, so the order never changes between runs.
 db.tracks.aggregate([
   { $unwind: "$scores" },
   { $match: { "scores.model.version_label": "beardown_rrm" } },
@@ -71,10 +56,10 @@ db.tracks.aggregate([
           as: "p",
           in: { genre: "$$p.genre.name", probability: "$$p.probability" } } },
         sortBy: { probability: -1 } } } } },
-  { $sort: { posterior_entropy: -1 } }
+  { $sort: { posterior_entropy: -1, track_id: 1 } }
 ]);
 
-// [A4] UC-03, UC-11 · requirement (e) $project that reshapes the output document
+// [A3] UC-03, UC-11 · requirements (d) $project with $filter on an array, (e) $project that reshapes the output document
 // Artist-facing track card in the artist analytics product. Reshape each scored
 // recording into the card the front end renders: who and what, running time in
 // minutes, release month, how many model versions have placed it, and the
@@ -97,43 +82,118 @@ db.tracks.aggregate([
   { $sort: { "card.artist": 1, "card.track": 1 } }
 ]);
 
-// [A5] UC-08, UC-11 · requirements (a) $unwind, (b) $group with accumulators
-// Human review queue. When model versions disagree about a recording's top
-// genre, an editor listens before it is placed on a shelf. Group the scores of
-// each recording, collect the distinct top genres, keep the largest divergence,
-// and keep only recordings with more than one top genre.
+// [A4] UC-10, UC-12, UC-11 · requirements (a) $unwind, (b) $group with accumulators, (e) reshaping $project
+// Station blend suggestions. Listeners compose stations from genre blends; the
+// catalogue team suggests ready-made blends the catalogue can already fill. For
+// every model's score, take the recording's two strongest genres as a pair; group
+// by pair, counting the distinct recordings in it and how many model scores put
+// them there. A pair with several recordings that the models agree on is a station
+// the catalogue can sustain today.
 db.tracks.aggregate([
   { $unwind: "$scores" },
+  { $project: {
+      title: 1,
+      pair: { $sortArray: {
+        input: { $map: {
+          input: { $slice: [ { $sortArray: { input: "$scores.probabilities", sortBy: { probability: -1 } } }, 2 ] },
+          as: "p", in: "$$p.genre.name" } },
+        sortBy: 1 } } } },
   { $group: {
-      _id: "$_id",
-      title:          { $first: "$title" },
-      top_genres:     { $addToSet: "$scores.top_genre.name" },
-      models:         { $push: "$scores.model.version_label" },
-      max_divergence: { $max: "$scores.model_divergence" } } },
-  { $match: { $expr: { $gt: [{ $size: "$top_genres" }, 1] } } },
-  { $sort: { max_divergence: -1 } }
-]);
-
-// [A6] UC-11, UC-01 · requirements (a) $unwind, (b) $group, (e) reshaping $project
-// Artists whose catalogue sits most between genres: the artists CROSSFADE is
-// built for, and the ones to feature in artist outreach. Average the posterior
-// entropy over all of an artist's scores, then reshape into an outreach row with
-// the artist's identity, payout status and catalogue.
-db.tracks.aggregate([
-  { $unwind: "$scores" },
-  { $group: {
-      _id: "$artist.artist_id",
-      stage_name:   { $first: "$artist.stage_name" },
-      verified:     { $first: "$artist.verified" },
-      payout_rate:  { $first: "$artist.payout_rate" },
-      mean_entropy: { $avg: "$scores.posterior_entropy" },
-      scores:       { $sum: 1 },
-      titles:       { $addToSet: "$title" } } },
+      _id: { $concat: [ { $arrayElemAt: ["$pair", 0] }, " + ", { $arrayElemAt: ["$pair", 1] } ] },
+      recordings: { $addToSet: "$title" },
+      model_votes: { $sum: 1 } } },
   { $project: {
       _id: 0,
-      artist: { artist_id: "$_id", stage_name: "$stage_name" },
-      payout: { verified: "$verified", rate_per_stream: "$payout_rate" },
-      between_genres: { mean_entropy: { $round: ["$mean_entropy", 4] }, scores: "$scores" },
-      catalogue: { $sortArray: { input: "$titles", sortBy: 1 } } } },
-  { $sort: { "between_genres.mean_entropy": -1 } }
+      blend: "$_id",
+      station_size: { $size: "$recordings" },
+      model_votes: 1,
+      recordings: { $sortArray: { input: "$recordings", sortBy: 1 } } } },
+  { $sort: { station_size: -1, model_votes: -1, blend: 1 } }
 ]);
+
+// [A5] UC-04 · requirements (b) $group with accumulators, (c) $group with $push, (e) reshaping $project
+// Upload pipeline dashboard. The ingest team's question from Project 1: how many
+// recordings sit at each stage of the upload pipeline? One row per stage with
+// the count, the titles in release order and the artists involved, so a stuck
+// stage and whose uploads are stuck in it show at a glance.
+db.tracks.aggregate([
+  { $sort: { release_date: 1, _id: 1 } },
+  { $group: {
+      _id: "$ingest_status",
+      recordings: { $sum: 1 },
+      titles:     { $push: "$title" },
+      artists:    { $addToSet: "$artist.stage_name" } } },
+  { $project: {
+      _id: 0,
+      stage: "$_id",
+      recordings: 1,
+      titles: 1,
+      artists: { $sortArray: { input: "$artists", sortBy: 1 } } } },
+  { $sort: { recordings: -1, stage: 1 } }
+]);
+
+// [A6] UC-02, UC-01 · requirements (b) $group with accumulators, (e) reshaping $project
+// Payout readiness by country, before a royalty run. Payments are routed by the
+// artist's country and only verified artists are paid. For each country, count
+// the recordings whose plays can be paid now and those whose payouts are held
+// (unverified artist); recordings whose artist has no country on file cannot be
+// routed at all and are grouped under "(none)". Countries with held money first.
+db.tracks.aggregate([
+  { $group: {
+      _id: { $ifNull: ["$artist.country", "(none)"] },
+      artists: { $addToSet: "$artist.stage_name" },
+      payable: { $sum: { $cond: ["$artist.verified", 1, 0] } },
+      held:    { $sum: { $cond: ["$artist.verified", 0, 1] } } } },
+  { $project: {
+      _id: 0,
+      country: "$_id",
+      artists: { $sortArray: { input: "$artists", sortBy: 1 } },
+      recordings: { payable: "$payable", held: "$held" } } },
+  { $sort: { "recordings.held": -1, country: 1 } }
+]);
+
+// [A7] UC-08, UC-11 · requirements (a) $unwind, (b) $group with accumulators
+// How strongly do model versions disagree? Before setting the threshold for the
+// human review queue, the data team needs the spread of disagreement: take
+// each recording's largest model divergence, then bucket recordings by it. A
+// threshold should cut the long tail, not the bulk of the catalogue. Titles are
+// listed from least to most divergent within each bucket.
+db.tracks.aggregate([
+  { $unwind: "$scores" },
+  { $match: { "scores.model_divergence": { $ne: null } } },
+  { $group: {
+      _id: "$_id",
+      title: { $first: "$title" },
+      max_divergence: { $max: "$scores.model_divergence" } } },
+  { $sort: { max_divergence: 1, _id: 1 } },
+  { $bucket: {
+      groupBy: "$max_divergence",
+      boundaries: [ NumberDecimal("0"), NumberDecimal("0.02"), NumberDecimal("0.04"), NumberDecimal("0.06"), NumberDecimal("1") ],
+      output: { recordings: { $sum: 1 }, titles: { $push: "$title" } } } }
+]);
+
+// =============================================================================
+// DESIGNED TO FAIL: two pipelines kept for teaching, approved by the INFO 579 instructor.
+// They are inside a block comment, so running this file never executes them and the
+// graded commands above run clean. To see each error, copy one into mongosh by hand.
+// =============================================================================
+/*
+// [EA1] UC-08 · DESIGNED TO FAIL (error 15955): $group without _id
+db.tracks.aggregate([
+  { $unwind: "$scores" },
+  { $group: { tracks_scored: { $sum: 1 },
+              mean_entropy: { $avg: "$scores.posterior_entropy" } } }
+]);
+// Expected: Error 15955: a group specification must include an _id.
+// Fix: Use _id: null for one overall total, or a field path such as "$scores.model.version_label" for one row per version (as A1 does).
+
+// [EA2] UC-04 · DESIGNED TO FAIL (error 2, BadValue): $divide by an empty scores array
+db.tracks.aggregate([
+  { $match: { ingest_status: { $ne: "rejected" } } },
+  { $project: { title: 1,
+                seconds_per_score: { $divide: ["$duration", { $size: "$scores" }] } } },
+  { $sort: { seconds_per_score: -1 } }
+]);
+// Expected: Error 2 (BadValue): can't $divide by zero (triggered by the data: 4830 has an empty scores array).
+// Fix: Match ingest_status "scored" first, or guard the divisor with $cond, so empty score arrays never reach $divide.
+*/

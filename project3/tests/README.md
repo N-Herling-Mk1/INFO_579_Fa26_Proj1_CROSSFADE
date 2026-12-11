@@ -6,8 +6,8 @@ The expected answers come from `oracle.py`, which builds the documents again fro
 | File | Tests | What it proves |
 |---|---|---|
 | `test_collection.py` | 37 | `collection.json` parses as Extended JSON. Every column of the 6 tables is at its level with the right BSON type and DECIMAL scale; no FK columns; PKs kept; values equal `data.csv`. `collection_creation.js` runs clean, twice, and leaves exactly `collection.json` (same values and types). The validator accepts a valid track and refuses 11 broken Project 1 rules (code 121). Indexes exist; a duplicate checksum is refused (E11000). |
-| `test_queries.py` | 30 | Per command: a tagged comment, use cases that exist in `use_cases.json`, and declared requirements (a)–(e) that it really uses, read from the captured filter/projection/pipeline. Every find has a filter and a projection; every pipeline has ≥2 counted stages. Results equal the oracle. Per file: 5–7 commands, tags in order, (a)–(e) all covered. |
-| `test_mutants.py` | 13 | One planted bug per command (dropped `$elemMatch`, case-sensitive `$regex`, missing `$nor` branch, `$sum` for `$avg`, …). Each must be killed. A survivor means the sample data can't see that bug. |
+| `test_queries.py` | 32 | Per command: a tagged comment, use cases that exist in `use_cases.json`, and declared requirements (a)–(e) that it really uses, read from the captured filter/projection/pipeline. Every find has a filter and a projection; every pipeline has ≥2 counted stages. Results equal the oracle. Per file: 5–7 commands, tags in order, (a)–(e) all covered. The designed-to-fail examples at the end of each file sit in a block comment and are ignored. |
+| `test_mutants.py` | 14 | One planted bug per command (dropped `$elemMatch`, case-sensitive `$regex`, missing `$nor` branch, `$sum` for `$avg`, …). Each must be killed. A survivor means the sample data can't see that bug. |
 
 ## Run
 
@@ -19,7 +19,7 @@ py -m pip install -r project3/tests/requirements.txt
 docker run -d --name mongo8 -p 27017:27017 mongo:8     # or a local MongoDB Community install
 
 # from the repo root
-py -m pytest project3/tests                # all 80
+py -m pytest project3/tests                # all 83
 py -m pytest project3/tests -s             # also prints the (a)-(e) coverage map
 ```
 
@@ -38,3 +38,4 @@ py project3/scripts/build_collection_pdf.py   # collection.pdf
 - Correctness is checked only on the Project 1 sample data. A query that is wrong only on rows that don't exist yet (for example ties in a `$sort`) can pass.
 - The (e) "reshapes" check is structural: a `$project` with a computed, renamed or nested field. Whether the reshape is *useful* is a judgement the tests can't make.
 - `scored_on` and the dates are stored as UTC midnight / the literal time. Project 1 has no time zone, so none is assumed.
+- A planted `$min`-for-`$max` bug in A7 cannot be caught: on this data every recording's smallest and largest model divergence fall in the same bucket. A7's planted bug instead buckets per score rather than per recording, which the tests do catch.

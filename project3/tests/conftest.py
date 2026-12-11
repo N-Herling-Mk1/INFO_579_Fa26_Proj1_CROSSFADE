@@ -152,15 +152,17 @@ def parse_commands(path):
         while i < len(lines) and lines[i].strip().startswith("//"):
             comment.append(lines[i]); i += 1
         code = []
-        while i < len(lines) and not TAG_RE.match(lines[i].strip()):
+        # stop at the next tag, or at the labelled block of designed-to-fail examples at the end of the file
+        while i < len(lines) and not TAG_RE.match(lines[i].strip()) and not lines[i].startswith(("/*", "// ====")):
             code.append(lines[i]); i += 1
         cmds.append(Command(tag, header, "\n".join(comment), "\n".join(code).strip()))
     return cmds
 
 
 def count_calls(path, method):
-    """Calls of db.<coll>.<method>( outside comments."""
-    text = "\n".join(l for l in pathlib.Path(path).read_text(encoding="utf-8").splitlines() if not l.strip().startswith("//"))
+    """Calls of db.<coll>.<method>( outside comments (// lines and /* ... */ blocks)."""
+    raw = re.sub(r"/\*.*?\*/", "", pathlib.Path(path).read_text(encoding="utf-8"), flags=re.S)
+    text = "\n".join(l for l in raw.splitlines() if not l.strip().startswith("//"))
     return len(re.findall(r"\bdb\.\w+\." + method + r"\s*\(", text))
 
 

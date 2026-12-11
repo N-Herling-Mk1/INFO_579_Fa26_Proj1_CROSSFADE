@@ -10,8 +10,8 @@ INFO 579 (SQL/NoSQL Databases), Fall 2026. info579_group_1: Herling, Nathan; Pab
 |---|---|---|
 | 1 | `collection.json`, `collection.pdf` | Boundary agreed; example document built |
 | 2 | `collection_creation.js` | Planned |
-| 3 | `find_queries.js` | 6 queries drafted |
-| 4 | `aggregate_pipelines.js` | 6 pipelines drafted |
+| 3 | `find_queries.js` | 7 queries, tested |
+| 4 | `aggregate_pipelines.js` | 7 pipelines, tested |
 
 Graded files go in `deliverables/`; the submission zip is built from that folder only and lands in `submission/`.
 

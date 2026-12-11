@@ -91,7 +91,7 @@ mongosh --quiet --eval "db.runCommand({ping:1})"     # { ok: 1 }</pre></li>
 
   <h2>What this changes for Project 3</h2>
   <ul class="tight">
-    <li><span class="tag-open">[open]</span> <b>Re-run the 80 tests on 9.0.8.</b> From the repo root (the tests drop and rebuild the <code>crossfade</code> database; the Unit 13 <code>business</code> database is not touched):
+    <li><span class="tag-open">[open]</span> <b>Re-run the 83 tests on 9.0.8.</b> From the repo root (the tests drop and rebuild the <code>crossfade</code> database; the Unit 13 <code>business</code> database is not touched):
 <pre class="cmd">py -m pip install -r project3/tests/requirements.txt
 py -m pytest project3/tests</pre></li>
     <li><span class="tag-ok">[noted]</span> <b>Skip the <code>docker run ... -p 27017:27017 mongo:8</code> line</b> in <code>project3/tests/README.md</code>. The native service already holds port 27017, so that container couldn't bind to it, and it isn't needed.</li>

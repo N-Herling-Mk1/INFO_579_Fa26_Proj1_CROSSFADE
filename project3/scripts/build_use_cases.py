@@ -38,23 +38,33 @@ def code_by_tag():
     out = {}
     for name, prefix in (("find_queries.js", "F"), ("aggregate_pipelines.js", "A")):
         text = (DELIV / name).read_text(encoding="utf-8").replace("\r\n", "\n")
-        for m in re.finditer(r"(// \[(" + prefix + r"\d)\][^\n]*\n(?://[^\n]*\n)*)(db\.tracks\.(?:find|aggregate)\(.*?\n\]?\);)", text, re.S):
+        for m in re.finditer(r"(// \[(" + prefix + r"\d+)\][^\n]*\n(?://[^\n]*\n)*)(db\.tracks\.(?:find|aggregate)\(.*?\n\]?\);)", text, re.S):
             out[m.group(2)] = m.group(1) + m.group(3)
     return out
 
 
 def coverage(ucs):
-    """Which use cases (and tags) cover each brief requirement, read from the requirement strings."""
+    """Which use cases (and their tags) cover each brief requirement, from each use case's "covers" list."""
     find_cov = {k: [] for k, _ in REQ_FIND}
     agg_cov = {k: [] for k, _ in REQ_AGG}
     for u in ucs:
         if u.get("error"):
             continue
-        for r in u["requirements"]:
-            m = re.match(r"(find|pipeline) \((\w)\)[^:]*: (.*)", r)
-            if m:
-                (find_cov if m.group(1) == "find" else agg_cov)[m.group(2)].append((u["id"], m.group(3)))
+        for c in u["covers"]:
+            group, letter = c[0], c[1]
+            if group == "1":
+                find_cov[letter].append((u["id"], ", ".join(u["find"])))
+            else:
+                agg_cov[letter].append((u["id"], ", ".join(u["pipelines"])))
     return find_cov, agg_cov
+
+
+def covers_text(u):
+    names = {**{"1" + k: f"find ({k}) {n}" for k, n in REQ_FIND}, **{"2" + k: f"pipeline ({k}) {n}" for k, n in REQ_AGG}}
+    tags = {"1": ", ".join(u["find"]), "2": ", ".join(u["pipelines"])}
+    if u.get("error"):
+        return ["designed to fail; not a graded command"]
+    return [f"{names[c]}: {tags[c[0]]}" for c in u["covers"]]
 
 
 # ----------------------------------------------------------------------------- HTML
@@ -65,7 +75,7 @@ def esc(s):
 def code_inline(s):
     """Escape text, then show $operators and tags in code style."""
     s = esc(s)
-    return re.sub(r"(\$[A-Za-z]+|\b[FA]\d\b|\bE[FA]\d\b|_id\b|\"[^\"]+\")", r"<code>\1</code>", s)
+    return re.sub(r"(\$[A-Za-z]+|\b[FA]\d+\b|\bE[FA]\d\b|_id\b|\"[^\"]+\")", r"<code>\1</code>", s)
 
 
 def dots(tags, error):
@@ -78,7 +88,7 @@ def dots(tags, error):
 def uc_card(u, code):
     kind = {"find": "queries", "pipeline": "aggregate pipelines", "both": "both"}[u["kind"]]
     badges = f'<span class="kb {u["kind"]}">{kind}</span>' + (' <span class="kb err">designed to fail</span>' if u.get("error") else "")
-    req = "".join(f"<li>{code_inline(r)}</li>" for r in u["requirements"])
+    req = "".join(f"<li>{code_inline(r)}</li>" for r in covers_text(u))
     blocks = []
     for t in u["find"] + u["pipelines"]:
         src = u["code"] if u.get("error") else code.get(t)
@@ -107,8 +117,14 @@ def build_html(data, code):
         num = u["id"].split("-")[-1]
         tail = ' <span class="kb err sm">designed to fail</span>' if u.get("error") else (' <span class="kb both sm">both</span>' if u["kind"] == "both" else "")
         trc = ' class="er"' if u.get("error") else ""
+        req_cells = "".join(
+            f'<td class="r{" g1" if k == "a" else ""}">{"<span class=dot></span>" if g + k in u["covers"] else ""}</td>'
+            for g, reqs in (("1", REQ_FIND), ("2", REQ_AGG)) for k, _ in reqs)
         rows.append(f'      <tr{trc}><td class="n"><a href="#{u["id"]}">({num})</a></td><td class="t"><a href="#{u["id"]}">{esc(u["title"])}</a>{tail}</td>'
-                    + dots(u["find"], u.get("error")) + dots(u["pipelines"], u.get("error")) + "</tr>")
+                    + dots(u["find"], u.get("error")) + dots(u["pipelines"], u.get("error")) + req_cells + "</tr>")
+    tot = lambda g, k: sum(1 for u in ucs if g + k in u.get("covers", []))
+    rows.append('      <tr class="tot"><td></td><td>use cases covering each requirement</td><td></td><td></td>' + "".join(
+        f'<td class="r{" g1" if k == "a" else ""}">{tot(g, k)}</td>' for g, reqs in (("1", REQ_FIND), ("2", REQ_AGG)) for k, _ in reqs) + "</tr>")
     find_cov, agg_cov = coverage(ucs)
     nf = sorted({t for u in ucs if not u.get("error") for t in u["find"]}, key=lambda s: int(s[1:]))
     na = sorted({t for u in ucs if not u.get("error") for t in u["pipelines"]}, key=lambda s: int(s[1:]))
@@ -123,10 +139,12 @@ def build_html(data, code):
         return "\n".join(r)
 
     sections = []
-    for title, pick in (("Use cases for queries", lambda u: u["kind"] == "find" and not u.get("error")),
-                        ("Use cases for aggregate pipelines", lambda u: u["kind"] == "pipeline" and not u.get("error")),
+    for title, pick in (("Use cases for queries (requirements 1a&ndash;1e)", lambda u: u["kind"] == "find" and not u.get("error")),
+                        ("Use cases for aggregate pipelines (requirements 2a&ndash;2e)", lambda u: u["kind"] == "pipeline" and not u.get("error")),
                         ("Use cases for both", lambda u: u["kind"] == "both" and not u.get("error"))):
         cards = "\n".join(uc_card(u, code) for u in ucs if pick(u))
+        if not cards:
+            continue
         sections.append(f'  <h2>{title}</h2>\n{cards}')
     errf = "\n".join(uc_card(u, code) for u in ucs if u.get("error") and u["kind"] == "find")
     erra = "\n".join(uc_card(u, code) for u in ucs if u.get("error") and u["kind"] == "pipeline")
@@ -147,7 +165,13 @@ def build_html(data, code):
   table.ucmap th {{ font: 600 12.5px var(--body); color: var(--ink-2); background: #f3f7fa; text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--rule); }}
   table.ucmap td {{ padding: 7px 12px; border-bottom: 1px solid var(--rule); vertical-align: middle; }}
   table.ucmap td.n {{ font: 600 14px var(--mono); width: 1%; white-space: nowrap; }}
-  table.ucmap td.c {{ width: 22%; white-space: nowrap; }}
+  table.ucmap td.c {{ white-space: nowrap; }}
+  table.ucmap th.grp {{ text-align: center; }}
+  table.ucmap th.r, table.ucmap td.r {{ text-align: center; width: 26px; padding: 7px 4px; }}
+  table.ucmap .g1 {{ border-left: 1px solid var(--rule); }}
+  table.ucmap tr.tot td {{ font: 600 12px var(--mono); color: var(--ink-2); background: #f8fbfd; }}
+  table.ucmap td.r .dot {{ width: 10px; height: 10px; box-shadow: 0 0 0 2px #d8f0e2; }}
+  .legend.reqkey {{ font-size: 12.5px; line-height: 1.6; }}
   table.ucmap tr.er td {{ background: #fff8f6; }}
   table.ucmap a, table.cov a {{ color: inherit; text-decoration: none; }}
   table.ucmap a:hover, table.cov a:hover {{ color: var(--cyan); text-decoration: underline; }}
@@ -190,12 +214,18 @@ def build_html(data, code):
   <p class="group-line">Project 3 &middot; the Project 2 use cases adapted to the <code>tracks</code> aggregate &middot; {data["updated"]}</p>
 
   <table class="ucmap">
-    <thead><tr><th>(n)</th><th>Use case</th><th>Queries (<code>find</code>)</th><th>Aggregate pipelines</th></tr></thead>
+    <thead>
+      <tr><th rowspan="2">(n)</th><th rowspan="2">Use case</th><th rowspan="2">Queries (<code>find</code>)</th><th rowspan="2">Aggregate pipelines</th>
+          <th colspan="5" class="grp g1">1 &middot; find requirements</th><th colspan="5" class="grp g1">2 &middot; pipeline requirements</th></tr>
+      <tr><th class="r g1">a</th><th class="r">b</th><th class="r">c</th><th class="r">d</th><th class="r">e</th><th class="r g1">a</th><th class="r">b</th><th class="r">c</th><th class="r">d</th><th class="r">e</th></tr>
+    </thead>
     <tbody>
 {chr(10).join(rows)}
     </tbody>
   </table>
-  <p class="legend"><span class="dot"></span>covered by a graded query or pipeline <span class="dot err"></span>designed to throw an error (not graded, not counted)</p>
+  <p class="legend"><span class="dot"></span>covered by a graded query or pipeline <span class="dot err"></span>designed to throw an error (in a labelled block comment, approved by the instructor)</p>
+  <p class="legend reqkey"><b>1</b> find: (a) <code>$regex</code> &middot; (b) <code>$elemMatch</code> &middot; (c) query on embedded documents &middot; (d) <code>$</code> returns the matching array element &middot; (e) <code>$nor</code><br>
+     <b>2</b> pipelines: (a) <code>$unwind</code> &middot; (b) <code>$group</code> with accumulators &middot; (c) <code>$group</code> with <code>$push</code> &middot; (d) <code>$project</code> with <code>$filter</code> on an array &middot; (e) <code>$project</code> that reshapes the output</p>
 
   <div class="toolbar">
     <a class="btn primary dlbig" href="../docs/p3_use_cases.pdf" download>{ARROW}Download the use cases (p3_use_cases.pdf)</a>
@@ -204,7 +234,7 @@ def build_html(data, code):
   </div>
 
   <div class="prose">
-  <p>Each Project 2 use case was checked against the aggregate boundary. Seven fit, because the data they need lives in a <code>tracks</code> document. The other eight do not; they are listed at the end, each with the reason. Every expected output below comes from running the submitted files on MongoDB 8.0 against <code>collection.json</code>.</p>
+  <p>Seven use cases serve the brief&rsquo;s find requirements (1a&ndash;1e) and seven serve the pipeline requirements (2a&ndash;2e), one graded command each: 7 queries and 7 pipelines, the top of the brief&rsquo;s 5&ndash;7. A use case may cover requirements in both groups; none does yet. All 14 are adapted from Project 2 use cases; eight Project 2 use cases need data outside the aggregate, fully or in part, and are listed at the end. Every expected output below comes from running the submitted files on MongoDB 8.0 against <code>collection.json</code>.</p>
   </div>
 
   <h2>Brief requirements, by use case</h2>
@@ -215,25 +245,25 @@ def build_html(data, code):
       <tr><td class="c"><span class="dot"></span></td><td>5&ndash;7 <code>find</code> queries, each with a filter and a projection</td><td>{len(nf)}: {", ".join(nf)}</td></tr>
 {cov_rows(find_cov, REQ_FIND, "find")}
       <tr class="hd"><td></td><td colspan="2">Requirements for aggregate pipelines</td></tr>
-      <tr><td class="c"><span class="dot"></span></td><td>5&ndash;7 pipelines, at least 2 stages each (not counting <code>$limit</code>, <code>$skip</code>, <code>$sort</code>)</td><td>{len(na)}: {", ".join(na)}; A4 has 2 counted stages, the others 3</td></tr>
+      <tr><td class="c"><span class="dot"></span></td><td>5&ndash;7 pipelines, at least 2 stages each (not counting <code>$limit</code>, <code>$skip</code>, <code>$sort</code>)</td><td>{len(na)}: {", ".join(na)}; A3, A5 and A6 have 2 counted stages, the others 3 or 4</td></tr>
 {cov_rows(agg_cov, REQ_AGG, "pipeline")}
       <tr class="hd"><td></td><td colspan="2">Designed to fail (two per file)</td></tr>
       <tr><td class="c"><span class="dot err"></span></td><td><code>find_queries.js</code></td><td><a href="#P3-UC-08">P3-UC-08</a> (EF1), <a href="#P3-UC-09">P3-UC-09</a> (EF2)</td></tr>
       <tr><td class="c"><span class="dot err"></span></td><td><code>aggregate_pipelines.js</code></td><td><a href="#P3-UC-10">P3-UC-10</a> (EA1), <a href="#P3-UC-11">P3-UC-11</a> (EA2)</td></tr>
     </tbody>
   </table>
-  <p class="note">The four error cases are not in the graded files yet. If they are added, they must be block-commented and labelled: live, they would take <code>find_queries.js</code> to 9 queries and <code>aggregate_pipelines.js</code> to 8 pipelines, over the brief&rsquo;s 5&ndash;7.</p>
+  <p class="note">The four error cases sit at the end of <code>find_queries.js</code> and <code>aggregate_pipelines.js</code> inside a labelled block comment, so running either file never executes them and the graded commands run clean. Approved by the INFO 579 instructor.</p>
 
 {chr(10).join(sections)}
 
   <h2>Use cases designed to throw errors</h2>
-  <p class="note">Each one fails on purpose, with the exact MongoDB 8.0 error, and says what the working version does instead. The INFO 579 instructor allows error cases in deliverables when they are labelled as such.</p>
+  <p class="note">Each one fails on purpose, with the exact MongoDB 8.0 error, and says what the working version does instead. They are in the files as a labelled block comment; the INFO 579 instructor approved including them.</p>
   <h3 class="sub">In <code>find_queries.js</code></h3>
 {errf}
   <h3 class="sub">In <code>aggregate_pipelines.js</code></h3>
 {erra}
 
-  <h2>Project 2 use cases left outside the boundary</h2>
+  <h2>Project 2 use cases outside the boundary, fully or in part</h2>
   <table class="cov">
     <thead><tr><th>Project 2</th><th>Use case</th><th>Why it is outside</th></tr></thead>
     <tbody>
@@ -285,7 +315,7 @@ def build_pdf(data, code):
              p("The Project 2 use cases adapted to the tracks aggregate. Each use case gives its statement, the brief "
                "requirements it covers, its input and expected output, and the MongoDB features it uses. Expected outputs "
                "come from running the submitted files on MongoDB 8.0 against collection.json. Four use cases are designed "
-               "to throw errors; they are labelled and are not counted toward the brief's 5-7 queries or pipelines.")]
+               "to throw errors; they sit in a labelled block comment at the end of each file (approved by the instructor) and are not graded commands.")]
 
     from reportlab.graphics.shapes import Circle, Drawing
 
@@ -302,22 +332,41 @@ def build_pdf(data, code):
                                ("RIGHTPADDING", (0, 0), (-1, -1), 2), ("TOPPADDING", (0, 0), (-1, -1), 0),
                                ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
         return t
-    rows = [[Paragraph(h, CELL) for h in ("(n)", "Use case", "Queries (find)", "Aggregate pipelines")]]
+    letters = [(g, k) for g, reqs in (("1", REQ_FIND), ("2", REQ_AGG)) for k, _ in reqs]
+    HC = ParagraphStyle("HC", parent=CELL, fontName="Helvetica-Bold", alignment=1)
+    rows = [[Paragraph("(n)", CELL), Paragraph("Use case", CELL), Paragraph("find", CELL), Paragraph("pipeline", CELL),
+             Paragraph("1 find", HC)] + [""] * 4 + [Paragraph("2 pipelines", HC)] + [""] * 4,
+            ["", "", "", ""] + [Paragraph(k, HC) for _, k in letters]]
     for u in ucs:
         title = esc(u["title"]) + (" <i>(designed to fail)</i>" if u.get("error") else (" <i>(both)</i>" if u["kind"] == "both" else ""))
-        rows.append([Paragraph(f"({u['id'].split('-')[-1]})", CELL), Paragraph(title, CELL), dot(u["find"], u.get("error")), dot(u["pipelines"], u.get("error"))])
+        rows.append([Paragraph(u["id"].split("-")[-1], CELL), Paragraph(title, CELL), dot(u["find"], u.get("error")), dot(u["pipelines"], u.get("error"))]
+                    + [disc(False) if g + k in u["covers"] else "" for g, k in letters])
+    glance = Table(rows, colWidths=[0.32 * inch, 2.75 * inch, 0.62 * inch, 0.68 * inch] + [0.26 * inch] * 10, repeatRows=2)
+    glance.setStyle(TableStyle([
+        ("SPAN", (0, 0), (0, 1)), ("SPAN", (1, 0), (1, 1)), ("SPAN", (2, 0), (2, 1)), ("SPAN", (3, 0), (3, 1)),
+        ("SPAN", (4, 0), (8, 0)), ("SPAN", (9, 0), (13, 0)),
+        ("BACKGROUND", (0, 0), (-1, 1), WASH), ("LINEBELOW", (0, 1), (-1, -1), 0.4, RULE),
+        ("LINEBEFORE", (4, 0), (4, -1), 0.4, RULE), ("LINEBEFORE", (9, 0), (9, -1), 0.4, RULE),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("ALIGN", (4, 0), (-1, -1), "CENTER"),
+        ("LEFTPADDING", (4, 0), (-1, -1), 1), ("RIGHTPADDING", (4, 0), (-1, -1), 1),
+        ("TOPPADDING", (0, 0), (-1, -1), 2.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5)]))
     legend = Table([[disc(False), Paragraph("covered by a graded query or pipeline", SMALL), disc(True), Paragraph("designed to throw an error", SMALL)]],
                    colWidths=[0.18 * inch, 2.6 * inch, 0.18 * inch, 2.6 * inch], hAlign="LEFT")
     legend.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("LEFTPADDING", (0, 0), (-1, -1), 0)]))
-    story += [Paragraph("Use cases at a glance", H2), grid(rows, [0.45 * inch, 3.85 * inch, 1.35 * inch, 1.35 * inch]),
-              legend]
+    reqkey = Paragraph("<b>1</b> find: (a) $regex, (b) $elemMatch, (c) query on embedded documents, (d) $ returns the matching array element, "
+                       "(e) $nor. <b>2</b> pipelines: (a) $unwind, (b) $group with accumulators, (c) $group with $push, "
+                       "(d) $project with $filter on an array, (e) $project that reshapes the output.", SMALL)
+    story += [Paragraph("Use cases at a glance", H2), glance,
+              legend, reqkey]
 
     find_cov, agg_cov = coverage(ucs)
+    nf = sorted({t for u in ucs if not u.get("error") for t in u["find"]}, key=lambda x: int(x[1:]))
+    na = sorted({t for u in ucs if not u.get("error") for t in u["pipelines"]}, key=lambda x: int(x[1:]))
     crow = [[Paragraph(h, CELL) for h in ("Requirement", "Covered by")]]
-    crow.append([Paragraph("<b>find</b>: 5-7 queries with filter and projection", CELL), Paragraph("F1-F7 (7)", CELL)])
+    crow.append([Paragraph("<b>find</b>: 5-7 queries with filter and projection", CELL), Paragraph(f"{len(nf)}: {nf[0]}-{nf[-1]}", CELL)])
     for k, name in REQ_FIND:
         crow.append([Paragraph(f"find ({k}) {esc(name)}", CELL), Paragraph("; ".join(f"{i} ({esc(t)})" for i, t in find_cov[k]) or "none", CELL)])
-    crow.append([Paragraph("<b>pipelines</b>: 5-7, at least 2 counted stages each", CELL), Paragraph("A1-A6 (6); A4 has 2 counted stages, the others 3", CELL)])
+    crow.append([Paragraph("<b>pipelines</b>: 5-7, at least 2 counted stages each", CELL), Paragraph(f"{len(na)}: {na[0]}-{na[-1]}; A3, A5 and A6 have 2 counted stages, the others 3 or 4", CELL)])
     for k, name in REQ_AGG:
         crow.append([Paragraph(f"pipeline ({k}) {esc(name)}", CELL), Paragraph("; ".join(f"{i} ({esc(t)})" for i, t in agg_cov[k]) or "none", CELL)])
     crow.append([Paragraph("designed to fail: find_queries.js", CELL), Paragraph("P3-UC-08 (EF1), P3-UC-09 (EF2)", CELL)])
@@ -334,7 +383,7 @@ def build_pdf(data, code):
             if not pick(u):
                 continue
             kv = [["Adapted from", "Project 2 " + ", ".join(u["from"])], ["Actor", u["actor"]],
-                  ["Covers", "\n".join(u["requirements"])], ["Input", u["input"]], ["Expected output", u["output"]]]
+                  ["Covers", "\n".join(covers_text(u))], ["Input", u["input"]], ["Expected output", u["output"]]]
             if u.get("lesson"):
                 kv.append(["Lesson", u["lesson"]])
             kv += [["MongoDB features", u["features"]], ["Code", ", ".join(u["find"] + u["pipelines"])]]
@@ -348,7 +397,7 @@ def build_pdf(data, code):
 
     out = [[Paragraph(h, CELL) for h in ("Project 2", "Use case", "Why it is outside")]]
     out += [[Paragraph(a, CELL), p(b, CELL), p(c, CELL)] for a, b, c in data["outside"]]
-    story += [Paragraph("Project 2 use cases left outside the boundary", H2), grid(out, [0.75 * inch, 2.6 * inch, 3.65 * inch])]
+    story += [Paragraph("Project 2 use cases outside the boundary, fully or in part", H2), grid(out, [0.75 * inch, 2.6 * inch, 3.65 * inch])]
 
     PDF.parent.mkdir(parents=True, exist_ok=True)
     SimpleDocTemplate(str(PDF), pagesize=letter, leftMargin=0.75 * inch, rightMargin=0.75 * inch,
