@@ -18,27 +18,38 @@
   .tag-ok { font: 12px var(--mono); color: #1f7a3a; }
   .tag-open { font: 12px var(--mono); color: var(--amber); }
 </style>
+<style>
+  .deltable td:nth-child(5) { white-space: nowrap; width: 1%; }
+  a.dl { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 7px; border: 1px solid #b9dcec; border-radius: 4px; background: var(--cyan-wash); color: var(--cyan); font: 12px var(--mono); text-decoration: none; transition: background .12s, color .12s; }
+  a.dl svg { width: 15px; height: 15px; transition: transform .15s; }
+  a.dl:hover { background: var(--cyan); color: #fff; border-color: var(--cyan); }
+  a.dl:hover svg { transform: translateY(2px); }
+  a.dl:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  tr.zip td { background: #f2fbff; }
+  .dlbig svg { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; }
+</style>
 </head>
 <body>
 <div class="panel">
   <h1>Project 3: NoSQL Database</h1>
   <p class="group-line">INFO 579 &middot; info579_group_1 &middot; Herling, Nathan &middot; Pabari, Nidhi Nilesh &middot; due Dec 13, 2026 11:59 PM</p>
   <p class="lede">Part of the Project 1 database moved into MongoDB as one denormalized collection, then queried with <code>find</code> and aggregation pipelines.</p>
-  <div class="callout pending"><p><strong>Deliverables drafted and tested (Nov 22, 2026).</strong> All five graded files are in <code>project3/deliverables/</code> and pass the 80 tests in <code>project3/tests/</code> on MongoDB 8.0. The submission zip is not built in the repo yet. The companion server is at the design stage. The Draft queries and Unit tests pages below still show the Nov 10 plan; the final queries are the files themselves.</p></div>
+  <div class="callout pending"><p><strong>Deliverables drafted and tested (Nov 22, 2026).</strong> All five graded files are in <code>project3/deliverables/</code> and pass the 80 tests in <code>project3/tests/</code> on MongoDB 8.0. The submission zip is built (Dec 11, 2026). The companion server is at the design stage. The Draft queries and Unit tests pages below still show the Nov 10 plan; the final queries are the files themselves.</p></div>
 
   <h2>Deliverables</h2>
   <table class="deltable">
-    <thead><tr><th>File</th><th>Task</th><th>Weight</th><th>Status</th></tr></thead>
+    <thead><tr><th>File</th><th>Task</th><th>Weight</th><th>Status</th><th>Download</th></tr></thead>
     <tbody>
-      <tr><td><code>collection.json</code><span class="sub">The collection as valid BSON (Extended JSON), at least 5 documents</span></td><td>1</td><td>25%</td><td><span class="mark done">built &middot; tested</span></td></tr>
-      <tr><td><code>collection.pdf</code><span class="sub">Short paragraph: why this boundary fits the business plan</span></td><td>1</td><td>(with the .json)</td><td><span class="mark done">drafted</span></td></tr>
-      <tr><td><code>collection_creation.js</code><span class="sub">Statements that create the collection</span></td><td>2</td><td>25%</td><td><span class="mark done">built &middot; tested</span></td></tr>
-      <tr><td><code>find_queries.js</code><span class="sub">5&ndash;7 <code>find</code> queries with filter and projection</span></td><td>3</td><td>25%</td><td><span class="mark done">7 queries &middot; tested</span></td></tr>
-      <tr><td><code>aggregate_pipelines.js</code><span class="sub">5&ndash;7 pipelines, at least 2 counted stages each</span></td><td>4</td><td>25%</td><td><span class="mark done">6 pipelines &middot; tested</span></td></tr>
-      <tr><td><code>project03_info579_group_1.zip</code><span class="sub">The five files only, uploaded to D2L</span></td><td>Submit</td><td></td><td><span class="mark open">not built</span></td></tr>
+      <tr><td><code>collection.json</code><span class="sub">The collection as valid BSON (Extended JSON), at least 5 documents</span></td><td>1</td><td>25%</td><td><span class="mark done">built &middot; tested</span></td><td><a class="dl" href="../deliverables/collection.json" download title="Download collection.json"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
+      <tr><td><code>collection.pdf</code><span class="sub">Short paragraph: why this boundary fits the business plan</span></td><td>1</td><td>(with the .json)</td><td><span class="mark done">rewritten Dec 10</span></td><td><a class="dl" href="../deliverables/collection.pdf" download title="Download collection.pdf"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
+      <tr><td><code>collection_creation.js</code><span class="sub">Statements that create the collection</span></td><td>2</td><td>25%</td><td><span class="mark done">built &middot; tested</span></td><td><a class="dl" href="../deliverables/collection_creation.js" download title="Download collection_creation.js"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
+      <tr><td><code>find_queries.js</code><span class="sub">5&ndash;7 <code>find</code> queries with filter and projection</span></td><td>3</td><td>25%</td><td><span class="mark done">7 queries &middot; tested</span></td><td><a class="dl" href="../deliverables/find_queries.js" download title="Download find_queries.js"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
+      <tr><td><code>aggregate_pipelines.js</code><span class="sub">5&ndash;7 pipelines, at least 2 counted stages each</span></td><td>4</td><td>25%</td><td><span class="mark done">6 pipelines &middot; tested</span></td><td><a class="dl" href="../deliverables/aggregate_pipelines.js" download title="Download aggregate_pipelines.js"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
+      <tr class="zip"><td><code>project03_info579_group_1.zip</code><span class="sub">The five files only, flat, uploaded to D2L</span></td><td>Submit</td><td>100%</td><td><span class="mark done">built Dec 11</span></td><td><a class="dl" href="../submission/project03_info579_group_1.zip" download title="Download project03_info579_group_1.zip"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
     </tbody>
   </table>
-  <p class="note">Graded files will go in <code>project3/deliverables/</code>; the zip is built from that folder only. The brief says to upload to &ldquo;the assignment of project 1 Dropbox&rdquo;, which looks like a copy-paste slip: check the D2L assignment name before submitting.</p>
+  <div class="toolbar"><a class="btn primary dlbig" href="../submission/project03_info579_group_1.zip" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Download the whole project (project03_info579_group_1.zip)</a></div>
+  <p class="note">The graded files are in <code>project3/deliverables/</code>. The zip holds those five files only and is rebuilt by <code>python project3/scripts/build_submission_zip.py</code> (rerun it after any deliverable changes; the build is reproducible, so an unchanged rebuild leaves git clean). The brief says to upload to &ldquo;the assignment of project 1 Dropbox&rdquo;, which looks like a copy-paste slip: check the D2L assignment name before submitting.</p>
 
   <h2>The plan</h2>
   <div class="plan-cards">
@@ -63,5 +74,14 @@
     <li><span class="tag-ok">[agreed Nov 22]</span> <b>Companion server:</b> extend this repo, live query console first, deliverables and tests locked before the site. See <a href="../../index.html#p3/server" target="_top">Companion server</a>.</li>
   </ol>
 </div>
+<script>
+/* Fill each download button with the file's real size (HEAD request); falls back to "download". */
+document.querySelectorAll("a.dl").forEach(function (a) {
+  fetch(a.getAttribute("href"), { method: "HEAD", cache: "no-store" }).then(function (r) {
+    var n = +r.headers.get("content-length");
+    if (r.ok && n) a.querySelector(".sz").textContent = n < 1024 ? n + " B" : (n / 1024).toFixed(n < 10240 ? 1 : 0) + " KB";
+  }).catch(function () {});
+});
+</script>
 </body>
 </html>
