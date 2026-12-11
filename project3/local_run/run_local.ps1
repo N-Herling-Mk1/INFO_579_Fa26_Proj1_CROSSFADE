@@ -4,11 +4,12 @@
 #
 #   powershell -ExecutionPolicy Bypass -File .\run_local.ps1
 #   powershell -ExecutionPolicy Bypass -File .\run_local.ps1 -Uri mongodb://host:27017
+#   powershell -ExecutionPolicy Bypass -File .\run_local.ps1 -Show   # steps 4-5 also print every command's result
 #
 # Needs: MongoDB Server running, mongosh on PATH, Python (py launcher).
 # The tests DROP and rebuild the database named "crossfade". Nothing else is touched.
 # =============================================================================
-param([string]$Uri = "mongodb://127.0.0.1:27017")
+param([string]$Uri = "mongodb://127.0.0.1:27017", [switch]$Show)
 $ErrorActionPreference = "Stop"
 Set-Location (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $steps = 7
@@ -32,13 +33,21 @@ Need ($LASTEXITCODE -eq 0) "collection_creation.js failed"
 $n = mongosh --quiet $Uri --eval "db.getSiblingDB('crossfade').tracks.countDocuments()"
 Write-Host "      tracks: $("$n".Trim()) documents (expected 15)"
 
-Step 4 "find_queries.js (Task 3): expect two designed-to-fail blocks, each '(as expected)'"
-mongosh --quiet $Uri --file .\sub\find_queries.js
-Need ($LASTEXITCODE -eq 0) "find_queries.js failed"
+# Steps 4-5 run each query file as the grader would. With -Show they run through show.js instead,
+# which also prints what every find / aggregate returns (=== F1: find -> 3 document(s) === ...).
+function RunQueries($name) {
+  $path = (Resolve-Path ".\sub\$name").Path
+  if ($Show) { $env:SHOW_FILE = $path; mongosh --quiet --norc $Uri .\show.js }
+  else       { mongosh --quiet $Uri --file $path }
+  Need ($LASTEXITCODE -eq 0) "$name failed"
+}
+$mode = if ($Show) { " + every command's result (-Show)" } else { "" }
 
-Step 5 "aggregate_pipelines.js (Task 4): expect two designed-to-fail blocks, each '(as expected)'"
-mongosh --quiet $Uri --file .\sub\aggregate_pipelines.js
-Need ($LASTEXITCODE -eq 0) "aggregate_pipelines.js failed"
+Step 4 "find_queries.js (Task 3): expect two designed-to-fail blocks, each '(as expected)'$mode"
+RunQueries "find_queries.js"
+
+Step 5 "aggregate_pipelines.js (Task 4): expect two designed-to-fail blocks, each '(as expected)'$mode"
+RunQueries "aggregate_pipelines.js"
 
 Step 6 "unpacking p3_test_kit.zip and installing its Python packages"
 Expand-Archive .\p3_test_kit.zip -DestinationPath . -Force

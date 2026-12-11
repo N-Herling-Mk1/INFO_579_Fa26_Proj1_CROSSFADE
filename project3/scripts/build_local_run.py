@@ -5,7 +5,8 @@
 One download with everything needed to run the submission and the tests on a fresh machine:
     p3_local_run/project03_info579_group_1.zip   the submission, as uploaded (from project3/submission/)
     p3_local_run/p3_test_kit.zip                 the pytest suite and its inputs (from project3/tests/)
-    p3_local_run/run_local.ps1                   runs it all in order, with progress prints
+    p3_local_run/run_local.ps1                   runs it all in order, with progress prints (-Show prints results)
+    p3_local_run/show.js                         prints what every find / aggregate in a query file returns
     p3_local_run/RUN_LOCAL.md                    the same steps by hand
 
 Run it after build_submission_zip.py and build_tests_page.py, so it packs their latest output.
@@ -21,6 +22,7 @@ OUT = P3 / "local_run" / "p3_local_run.zip"
 FILES = [P3 / "submission" / "project03_info579_group_1.zip",
          P3 / "tests" / "p3_test_kit.zip",
          P3 / "local_run" / "run_local.ps1",
+         P3 / "local_run" / "show.js",
          P3 / "local_run" / "RUN_LOCAL.md"]
 STAMP = (2026, 12, 13, 0, 0, 0)          # fixed, so an unchanged bundle rebuilds byte for byte
 
@@ -33,7 +35,7 @@ def main():
     with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as z:
         for i, p in enumerate(FILES, 1):
             data = p.read_bytes()
-            if p.suffix in (".ps1", ".md"):          # Windows line endings for the PowerShell user
+            if p.suffix in (".ps1", ".md", ".js"):          # Windows line endings for the PowerShell user
                 data = data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
             info = zipfile.ZipInfo(f"p3_local_run/{p.name}", STAMP)
             info.compress_type = zipfile.ZIP_DEFLATED
