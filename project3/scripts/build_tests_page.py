@@ -97,7 +97,7 @@ DESCR = {
     "test_agg_correct": ("The rows equal oracle.py's rows, in order; the sample data gives at least one row.",
                          "a wrong pipeline"),
     "test_file_shape": ("5-7 commands per file, tags in order (F1-F7, A1-A7), every command under its own tagged "
-                        "comment. The designed-to-fail block comment is ignored.",
+                        "comment. The labelled designed-to-fail section at the end is not counted.",
                         "the brief's 5-7 range broken, or an uncommented command"),
     "test_requirements_covered": ("Every requirement (a)-(e) of the file is used by at least one command, read "
                                   "from what the commands actually do.", "a brief requirement uncovered"),
@@ -123,9 +123,16 @@ DESCR = {
     "test_expected_result": ("The command returns the rows the use case expects (from oracle.py): the count, and "
                              "the key values, in order where the pipeline sorts.",
                              "a use case whose stated output is wrong"),
-    "test_error_example_in_file": ("Each designed-to-fail example is in the file's block comment exactly as the "
-                                   "use case writes it, names its use case, and is not live code.",
-                                   "an error example missing, edited, or able to run with the file"),
+    "test_error_example_in_file": ("Each designed-to-fail example is in the file's labelled designed-to-fail section "
+                                   "exactly as the use case writes it, wrapped in designedToFail(tag, use case, code, ...), "
+                                   "names its use case, and does not sit among the graded commands.",
+                                   "an error example missing, edited, unlabelled, or mixed into the graded commands"),
+    "test_error_example_reported_when_file_runs": ("Running the whole file prints one line "
+                                                   "\"** [failure test - designed to fail] ** <tag> (<use case>): error "
+                                                   "<code> ... (as expected)\" per example, while the graded commands "
+                                                   "still run clean.",
+                                                   "an error example that stops the script, stays silent, or fails "
+                                                   "with another code"),
     "test_error_example_raises": ("Run on its own, each designed-to-fail example raises the MongoDB error code its "
                                   "use case states (51091, 51246, 15955, 2).",
                                   "an example that no longer fails, or fails for another reason"),

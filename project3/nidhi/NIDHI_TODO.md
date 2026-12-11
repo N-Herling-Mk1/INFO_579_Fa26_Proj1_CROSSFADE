@@ -9,7 +9,7 @@ Two jobs: (1) run the project and its tests on your own laptop, as a second, ind
 | # | Task | Done when |
 |---|---|---|
 | T1 | Install MongoDB Server, mongosh and the Python packages (site page Project 3 > Local MongoDB). | `mongosh --quiet --eval "db.runCommand({ping:1})"` prints `{ ok: 1 }` |
-| T2 | Get the repo and run the whole test suite, unchanged. | the last line says **146 passed**; send Steve that line and your MongoDB version |
+| T2 | Get the repo and run the whole test suite, unchanged. | the last line says **150 passed**; send Steve that line and your MongoDB version |
 | T3 | Write the 7 `find` queries (F1–F7) in `nidhi_find_queries.js`. | every F1–F7 test passes against your file |
 | T4 | Stretch: write pipelines in `nidhi_aggregate_pipelines.js`, A5 and A6 first. | their tests pass against your file |
 | T5 | Report back. | Steve has your files, your pytest summary lines, and a note on anything that failed or confused you |

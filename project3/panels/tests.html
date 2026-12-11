@@ -28,11 +28,11 @@
 <body>
 <div class="panel wide">
   <h1>Tests</h1>
-  <p class="group-line">Project 3 &middot; our own QC (the brief does not ask for tests) &middot; 146 tests in 4 files</p>
+  <p class="group-line">Project 3 &middot; our own QC (the brief does not ask for tests) &middot; 150 tests in 4 files</p>
   <p class="lede">Python tests run the graded files on a real MongoDB and compare every result with answers worked out separately, in plain Python, from the Project 1 data. A failing test therefore points at a real fault in the migration or in a query, not at MongoDB.</p>
-  <div class="callout"><p><strong>Last run: 146 passed on MongoDB 8.0.23, Dec 11, 2026.</strong></p></div>
+  <div class="callout"><p><strong>Last run: 146 passed on MongoDB 8.0.23, Dec 11, 2026 (before the 4 designed-to-fail run tests were added; 150 now).</strong></p></div>
   <div class="toolbar">
-    <a class="btn primary dlbig" href="../tests/p3_test_kit.zip" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Download the test kit (p3_test_kit.zip, 58 KB)</a>
+    <a class="btn primary dlbig" href="../tests/p3_test_kit.zip" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Download the test kit (p3_test_kit.zip, 60 KB)</a>
     <a class="btn" href="../tests/README.md" download>README.md</a>
   </div>
 
@@ -53,7 +53,7 @@ py -m pip install -r project3/tests/requirements.txt
 Get-Service MongoDB          # Windows service; Start-Service MongoDB if it is stopped
 
 # from the repo root
-py -m pytest project3/tests                          # all 146
+py -m pytest project3/tests                          # all 150
 py -m pytest project3/tests/test_use_cases.py -v     # one file
 py -m pytest project3/tests -s                       # also prints the (a)-(e) coverage map
 
@@ -69,7 +69,7 @@ py -m pytest</pre>
       <tr><td><a href="#test_collection.py"><code>test_collection.py</code></a></td><td>Tasks 1-2</td><td>collection.json and collection_creation.js</td><td class="num">37</td><td>The migrated collection is exactly the Project 1 data, denormalized, with the right fields, keys and BSON types; the creation script builds it, enforces the Project 1 rules with a validator, and creates the indexes.</td></tr>
       <tr><td><a href="#test_queries.py"><code>test_queries.py</code></a></td><td>Tasks 3-4</td><td>find_queries.js and aggregate_pipelines.js</td><td class="num">32</td><td>Every graded command follows the brief's rules and returns exactly the answer worked out independently from the Project 1 data.</td></tr>
       <tr><td><a href="#test_mutants.py"><code>test_mutants.py</code></a></td><td>Tasks 3-4</td><td>the tests themselves</td><td class="num">14</td><td>Each command, broken in one plausible way, must make its test fail; a bug that survives shows what the sample data cannot see.</td></tr>
-      <tr><td><a href="#test_use_cases.py"><code>test_use_cases.py</code></a></td><td>Use cases</td><td>p3_use_cases.json against both query files</td><td class="num">63</td><td>The 14 use cases and the graded commands agree one to one: same requirements, same expected results; the four designed-to-fail examples are in the files and fail with the stated error codes.</td></tr>
+      <tr><td><a href="#test_use_cases.py"><code>test_use_cases.py</code></a></td><td>Use cases</td><td>p3_use_cases.json against both query files</td><td class="num">67</td><td>The 14 use cases and the graded commands agree one to one: same requirements, same expected results; the four designed-to-fail examples are in the files and fail with the stated error codes.</td></tr>
     </tbody>
   </table>
 
@@ -106,7 +106,7 @@ py -m pytest</pre>
       <tr><td><code>test_find_correct</code><div class="cases"><span>F1</span> <span>F2</span> <span>F3</span> <span>F4</span> <span>F5</span> <span>F6</span> <span>F7</span></div></td><td class="num">7</td><td>The documents, projected fields and values equal <code>oracle.py</code>'s answer; the sample data gives at least one result.</td><td>a wrong query</td></tr>
       <tr><td><code>test_agg_contract</code><div class="cases"><span>A1</span> <span>A2</span> <span>A3</span> <span>A4</span> <span>A5</span> <span>A6</span> <span>A7</span></div></td><td class="num">7</td><td>The captured call is an aggregate on tracks with at least 2 stages besides <code>$sort</code>, <code>$limit</code> and <code>$skip</code>; use cases exist; declared requirements are really used.</td><td>a pipeline too short to count, or a false claim in the comment</td></tr>
       <tr><td><code>test_agg_correct</code><div class="cases"><span>A1</span> <span>A2</span> <span>A3</span> <span>A4</span> <span>A5</span> <span>A6</span> <span>A7</span></div></td><td class="num">7</td><td>The rows equal <code>oracle.py</code>'s rows, in order; the sample data gives at least one row.</td><td>a wrong pipeline</td></tr>
-      <tr><td><code>test_file_shape</code><div class="cases"><span>find-finds-find-F</span> <span>aggregate-aggs-aggregate-A</span></div></td><td class="num">2</td><td>5-7 commands per file, tags in order (<code>F1</code>-<code>F7</code>, <code>A1</code>-<code>A7</code>), every command under its own tagged comment. The designed-to-fail block comment is ignored.</td><td>the brief's 5-7 range broken, or an uncommented command</td></tr>
+      <tr><td><code>test_file_shape</code><div class="cases"><span>find-finds-find-F</span> <span>aggregate-aggs-aggregate-A</span></div></td><td class="num">2</td><td>5-7 commands per file, tags in order (<code>F1</code>-<code>F7</code>, <code>A1</code>-<code>A7</code>), every command under its own tagged comment. The labelled designed-to-fail section at the end is not counted.</td><td>the brief's 5-7 range broken, or an uncommented command</td></tr>
       <tr><td><code>test_requirements_covered</code><div class="cases"><span>find-find_features-req0</span> <span>aggregate-agg_features-req1</span></div></td><td class="num">2</td><td>Every requirement (a)-(e) of the file is used by at least one command, read from what the commands actually do.</td><td>a brief requirement uncovered</td></tr>
     </tbody>
   </table>
@@ -118,7 +118,7 @@ py -m pytest</pre>
       <tr><td><code>test_mutant_killed</code><div class="cases"><span>F1-case-sensitive</span> <span>F2-no-elemMatch</span> <span>F3-not-embedded</span> <span>F4-nor-branch-dropped</span> <span>F5-no-elemMatch</span> <span>A1-sum-not-avg</span> <span>A2-threshold</span> <span>A3-unscored-cards</span> <span>F6-not-embedded</span> <span>F7-no-not</span> <span>A4-top-one</span> <span>A5-all-artists-pushed</span> <span>A6-verified-only</span> <span>A7-per-score</span></div></td><td class="num">14</td><td>One planted bug is applied to a copy of the file and run; the command's result must differ from the oracle's answer (or the script must fail). One case per bug, listed below.</td><td>a bug the sample data cannot tell apart from the right query</td></tr>
     </tbody>
   </table>
-  <h3 id="test_use_cases.py"><code>test_use_cases.py</code> &middot; 63 tests <a class="dlx" href="../tests/test_use_cases.py" download>download</a></h3>
+  <h3 id="test_use_cases.py"><code>test_use_cases.py</code> &middot; 67 tests <a class="dlx" href="../tests/test_use_cases.py" download>download</a></h3>
   <p class="note">The 14 use cases and the graded commands agree one to one: same requirements, same expected results; the four designed-to-fail examples are in the files and fail with the stated error codes.</p>
   <table class="tt">
     <thead><tr><th>Test</th><th>Cases</th><th>What it checks</th><th>A failure would mean</th></tr></thead>
@@ -129,7 +129,8 @@ py -m pytest</pre>
       <tr><td><code>test_comment_names_its_use_case</code><div class="cases"><span>P3-UC-01</span> <span>P3-UC-02</span> <span>P3-UC-03</span> <span>P3-UC-04</span> <span>P3-UC-05</span> <span>P3-UC-06</span> <span>P3-UC-07</span> <span>P3-UC-08</span> <span>P3-UC-09</span> <span>P3-UC-10</span> <span>P3-UC-11</span> <span>P3-UC-12</span> <span>P3-UC-13</span> <span>P3-UC-14</span></div></td><td class="num">14</td><td>Each command's comment names its use case (id and title), lists the Project 1 use cases the use case adapts, and its Expected line matches.</td><td>file and use cases drifting apart</td></tr>
       <tr><td><code>test_covers_declared_and_used</code><div class="cases"><span>P3-UC-01</span> <span>P3-UC-02</span> <span>P3-UC-03</span> <span>P3-UC-04</span> <span>P3-UC-05</span> <span>P3-UC-06</span> <span>P3-UC-07</span> <span>P3-UC-08</span> <span>P3-UC-09</span> <span>P3-UC-10</span> <span>P3-UC-11</span> <span>P3-UC-12</span> <span>P3-UC-13</span> <span>P3-UC-14</span></div></td><td class="num">14</td><td>The requirements a use case claims, the requirements its command's comment declares, and the requirements the command really uses are the same set.</td><td>a use case or comment that over- or under-claims</td></tr>
       <tr><td><code>test_expected_result</code><div class="cases"><span>P3-UC-01</span> <span>P3-UC-02</span> <span>P3-UC-03</span> <span>P3-UC-04</span> <span>P3-UC-05</span> <span>P3-UC-06</span> <span>P3-UC-07</span> <span>P3-UC-08</span> <span>P3-UC-09</span> <span>P3-UC-10</span> <span>P3-UC-11</span> <span>P3-UC-12</span> <span>P3-UC-13</span> <span>P3-UC-14</span></div></td><td class="num">14</td><td>The command returns the rows the use case expects (from <code>oracle.py</code>): the count, and the key values, in order where the pipeline sorts.</td><td>a use case whose stated output is wrong</td></tr>
-      <tr><td><code>test_error_example_in_file</code><div class="cases"><span>P3-UC-15</span> <span>P3-UC-16</span> <span>P3-UC-17</span> <span>P3-UC-18</span></div></td><td class="num">4</td><td>Each designed-to-fail example is in the file's block comment exactly as the use case writes it, names its use case, and is not live code.</td><td>an error example missing, edited, or able to run with the file</td></tr>
+      <tr><td><code>test_error_example_in_file</code><div class="cases"><span>P3-UC-15</span> <span>P3-UC-16</span> <span>P3-UC-17</span> <span>P3-UC-18</span></div></td><td class="num">4</td><td>Each designed-to-fail example is in the file's labelled designed-to-fail section exactly as the use case writes it, wrapped in designedToFail(tag, use case, code, ...), names its use case, and does not sit among the graded commands.</td><td>an error example missing, edited, unlabelled, or mixed into the graded commands</td></tr>
+      <tr><td><code>test_error_example_reported_when_file_runs</code><div class="cases"><span>P3-UC-15</span> <span>P3-UC-16</span> <span>P3-UC-17</span> <span>P3-UC-18</span></div></td><td class="num">4</td><td>Running the whole file prints one line "** [failure test - designed to fail] ** &lt;tag&gt; (&lt;use case&gt;): error &lt;code&gt; ... (as expected)" per example, while the graded commands still run clean.</td><td>an error example that stops the script, stays silent, or fails with another code</td></tr>
       <tr><td><code>test_error_example_raises</code><div class="cases"><span>P3-UC-15</span> <span>P3-UC-16</span> <span>P3-UC-17</span> <span>P3-UC-18</span></div></td><td class="num">4</td><td>Run on its own, each designed-to-fail example raises the MongoDB error code its use case states (51091, 51246, 15955, 2).</td><td>an example that no longer fails, or fails for another reason</td></tr>
     </tbody>
   </table>

@@ -154,16 +154,32 @@ def parse_commands(path):
         while i < len(lines) and lines[i].strip().startswith("//"):
             comment.append(lines[i]); i += 1
         code = []
-        # stop at the next tag, or at the labelled block of designed-to-fail examples at the end of the file
+        # stop at the next tag, or at the labelled designed-to-fail section at the end of the file
         while i < len(lines) and not TAG_RE.match(lines[i].strip()) and not lines[i].startswith(("/*", "// ====")):
             code.append(lines[i]); i += 1
         cmds.append(Command(tag, header, "\n".join(comment), "\n".join(code).strip()))
     return cmds
 
 
+ERR_MARK = "// DESIGNED TO FAIL"   # banner line that opens the labelled designed-to-fail section at the end of a query file
+
+
+def graded_part(text):
+    """The file up to the designed-to-fail section (those examples run on purpose but are not graded commands)."""
+    i = text.find(ERR_MARK)
+    return text if i < 0 else text[:i]
+
+
+def error_part(text):
+    """The labelled designed-to-fail section at the end of a query file ('' if there is none)."""
+    i = text.find(ERR_MARK)
+    return "" if i < 0 else text[i:]
+
+
 def count_calls(path, method):
-    """Calls of db.<coll>.<method>( outside comments (// lines and /* ... */ blocks)."""
-    raw = re.sub(r"/\*.*?\*/", "", pathlib.Path(path).read_text(encoding="utf-8"), flags=re.S)
+    """Graded calls of db.<coll>.<method>( : outside comments (// lines and /* ... */ blocks) and before the
+    designed-to-fail section."""
+    raw = re.sub(r"/\*.*?\*/", "", graded_part(pathlib.Path(path).read_text(encoding="utf-8")), flags=re.S)
     text = "\n".join(l for l in raw.splitlines() if not l.strip().startswith("//"))
     return len(re.findall(r"\bdb\.\w+\." + method + r"\s*\(", text))
 

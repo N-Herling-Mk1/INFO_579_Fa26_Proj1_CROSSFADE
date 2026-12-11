@@ -89,7 +89,7 @@
       <tr class="tot"><td></td><td>use cases covering each requirement</td><td></td><td></td><td class="r g1">1</td><td class="r">3</td><td class="r">7</td><td class="r">2</td><td class="r">1</td><td class="r g1">4</td><td class="r">5</td><td class="r">1</td><td class="r">2</td><td class="r">6</td></tr>
     </tbody>
   </table>
-  <p class="legend"><span class="dot"></span>covered by a graded query or pipeline <span class="dot err"></span>designed to throw an error (in a labelled block comment, approved by the instructor)</p>
+  <p class="legend"><span class="dot"></span>covered by a graded query or pipeline <span class="dot err"></span>designed to throw an error (in a labelled section that runs and reports the error, approved by the instructor)</p>
   <p class="legend reqkey"><b>1</b> find: (a) <code>$regex</code> &middot; (b) <code>$elemMatch</code> &middot; (c) query on embedded documents &middot; (d) <code>$</code> returns the matching array element &middot; (e) <code>$nor</code><br>
      <b>2</b> pipelines: (a) <code>$unwind</code> &middot; (b) <code>$group</code> with accumulators &middot; (c) <code>$group</code> with <code>$push</code> &middot; (d) <code>$project</code> with <code>$filter</code> on an array &middot; (e) <code>$project</code> that reshapes the output</p>
 
@@ -122,11 +122,11 @@
       <tr><td class="c"><span class=dot></span></td><td>pipeline (d) <code>$project</code> with <code>$filter</code> on an array</td><td><a href="#P3-UC-09">P3-UC-09</a> (A2); <a href="#P3-UC-10">P3-UC-10</a> (A3)</td></tr>
       <tr><td class="c"><span class=dot></span></td><td>pipeline (e) <code>$project</code> that reshapes the output</td><td><a href="#P3-UC-08">P3-UC-08</a> (A1); <a href="#P3-UC-09">P3-UC-09</a> (A2); <a href="#P3-UC-10">P3-UC-10</a> (A3); <a href="#P3-UC-11">P3-UC-11</a> (A4); <a href="#P3-UC-12">P3-UC-12</a> (A5); <a href="#P3-UC-13">P3-UC-13</a> (A6)</td></tr>
       <tr class="hd"><td></td><td colspan="2">Designed to fail (two per file)</td></tr>
-      <tr><td class="c"><span class="dot err"></span></td><td><code>find_queries.js</code></td><td><a href="#P3-UC-08">P3-UC-08</a> (EF1), <a href="#P3-UC-09">P3-UC-09</a> (EF2)</td></tr>
-      <tr><td class="c"><span class="dot err"></span></td><td><code>aggregate_pipelines.js</code></td><td><a href="#P3-UC-10">P3-UC-10</a> (EA1), <a href="#P3-UC-11">P3-UC-11</a> (EA2)</td></tr>
+      <tr><td class="c"><span class="dot err"></span></td><td><code>find_queries.js</code></td><td><a href="#P3-UC-15">P3-UC-15</a> (EF1), <a href="#P3-UC-16">P3-UC-16</a> (EF2)</td></tr>
+      <tr><td class="c"><span class="dot err"></span></td><td><code>aggregate_pipelines.js</code></td><td><a href="#P3-UC-17">P3-UC-17</a> (EA1), <a href="#P3-UC-18">P3-UC-18</a> (EA2)</td></tr>
     </tbody>
   </table>
-  <p class="note">The four error cases sit at the end of <code>find_queries.js</code> and <code>aggregate_pipelines.js</code> inside a labelled block comment, so running either file never executes them and the graded commands run clean. Approved by the INFO 579 instructor.</p>
+  <p class="note">The four error cases sit in a labelled section at the end of <code>find_queries.js</code> and <code>aggregate_pipelines.js</code>. They run with the file: each is wrapped in <code>designedToFail()</code>, which catches the error and prints <code>** [failure test - designed to fail] ** &lt;tag&gt; (&lt;use case&gt;): error &lt;code&gt; &hellip; (as expected)</code>, so the script carries on and the graded commands are unaffected. Approved by the INFO 579 instructor, provided they are explicitly labelled.</p>
 
   <h2>Use cases for queries (requirements 1a&ndash;1e)</h2>
   <article class="uc" id="P3-UC-01">
@@ -576,7 +576,8 @@ db.tracks.aggregate([
   </article>
 
   <h2>Use cases designed to throw errors</h2>
-  <p class="note">Each one fails on purpose, with the exact MongoDB 8.0 error, and says what the working version does instead. They are in the files as a labelled block comment; the INFO 579 instructor approved including them.</p>
+  <p class="note">Each one fails on purpose, with the exact MongoDB 8.0 error, and says what the working version does instead. They run in a labelled section at the end of each file and report their error on the terminal; the INFO 579 instructor approved including them, explicitly labelled.</p>
+  <figure style="margin:14px 0 18px;max-width:420px"><img src="../design/img/bug_vs_feature.png" alt="Cartoon: a plain bug labelled BUG beside the same bug in a suit labelled FEATURE" style="width:100%;height:auto;border:1px solid var(--rule);border-radius:6px;background:#fff"><figcaption style="font-size:13px;color:var(--ink-2);margin-top:6px">Feature, not a bug: these four commands fail on purpose. Each runs, fails with the stated MongoDB error, and is reported on the terminal as <code>** [failure test - designed to fail] **</code>.</figcaption></figure>
   <h3 class="sub">In <code>find_queries.js</code></h3>
   <article class="uc e" id="P3-UC-15">
     <header><span class="id">P3-UC-15</span> <h3>Catalogue search with raw user input</h3> <span class="kb find">queries</span> <span class="kb err">designed to fail</span></header>
@@ -594,7 +595,7 @@ db.tracks.find(
   { $or: [ { title: { $regex: "(static", $options: "i" } },
            { "artist.stage_name": { $regex: "(static", $options: "i" } } ] },
   { title: 1, "artist.stage_name": 1 }
-);</pre></details>
+)</pre></details>
   </article>
   <article class="uc e" id="P3-UC-16">
     <header><span class="id">P3-UC-16</span> <h3>Show a recording's matching score without matching on the array</h3> <span class="kb find">queries</span> <span class="kb err">designed to fail</span></header>
@@ -611,7 +612,7 @@ db.tracks.find(
 db.tracks.find(
   { title: "Copper Lanterns" },
   { title: 1, "scores.$": 1 }
-);</pre></details>
+)</pre></details>
   </article>
   <h3 class="sub">In <code>aggregate_pipelines.js</code></h3>
   <article class="uc e" id="P3-UC-17">
@@ -630,7 +631,7 @@ db.tracks.aggregate([
   { $unwind: "$scores" },
   { $group: { tracks_scored: { $sum: 1 },
               mean_entropy: { $avg: "$scores.posterior_entropy" } } }
-]);</pre></details>
+])</pre></details>
   </article>
   <article class="uc e" id="P3-UC-18">
     <header><span class="id">P3-UC-18</span> <h3>Scoring cost per model run, including unscored uploads</h3> <span class="kb pipeline">aggregate pipelines</span> <span class="kb err">designed to fail</span></header>
@@ -649,7 +650,7 @@ db.tracks.aggregate([
   { $project: { title: 1,
                 seconds_per_score: { $divide: ["$duration", { $size: "$scores" }] } } },
   { $sort: { seconds_per_score: -1 } }
-]);</pre></details>
+])</pre></details>
   </article>
 
   <h2>Project 2 use cases outside the boundary, fully or in part</h2>

@@ -7,6 +7,8 @@
 // cases it adapts (UC-##), the brief requirements it covers, its Project 3 use case, the
 // business need, its input, and the result expected on the Project 1 sample data.
 //
+//   [All tags for find_queries.js - are coded as F]
+//
 //   tag  use case   title  [brief requirements: 1 = find, 2 = pipelines]
 //   F1   P3-UC-01  Search the catalogue by title or artist  [1(a) 1(c)]
 //   F2   P3-UC-02  Fill a station that matches its blend and window  [1(b) 1(c) 1(d)]
@@ -16,8 +18,14 @@
 //   F6   P3-UC-06  Show artists their own catalogue, whatever its stage  [1(c)]
 //   F7   P3-UC-07  Queue recordings the production model has never scored  [1(b) 1(c)]
 //
-// The block comment at the end holds two examples designed to fail (approved by the INFO 579
-// instructor). Running this file never executes them:
+//
+// [** ALERT ** (Feature not a Bug) ** ALERT **]
+//
+//
+// The section at the end runs two examples designed to fail (approved by the INFO 579
+// instructor, explicitly labelled). Each runs inside designedToFail(), which catches the
+// error and prints a line starting "** [failure test - designed to fail] **" with the error
+// code; the graded commands above are not affected:
 //   EF1  P3-UC-15  Catalogue search with raw user input  [designed to fail]
 //   EF2  P3-UC-16  Show a recording's matching score without matching on the array  [designed to fail]
 //
@@ -116,30 +124,49 @@ db.tracks.find({ _todo: "F6" }, { _id: 1 });   // STUB: matches no document
 // TODO (Nidhi): write F7 here, then delete the STUB line.
 db.tracks.find({ _todo: "F7" }, { _id: 1 });   // STUB: matches no document
 
+// [** ALERT ** (Feature not a Bug) ** ALERT **]
+
 // =============================================================================
 // DESIGNED TO FAIL: two find queries kept for teaching, approved by the INFO 579 instructor.
-// They are inside a block comment, so running this file never executes them and the
-// graded commands above run clean. To see each error, copy one into mongosh by hand.
+// These are NOT graded commands. They run on purpose: each one is wrapped in
+// designedToFail(), which runs it, catches the error MongoDB raises, and prints
+//   ** [failure test - designed to fail] ** <tag> (<use case>): error <code> ... (as expected)
+// If one ever runs WITHOUT an error, or raises a different code, the line says UNEXPECTED.
+// The script carries on either way, so the graded commands above are never affected.
 // =============================================================================
-/*
+function designedToFail(tag, useCase, expectedCode, run) {
+  const label = `** [failure test - designed to fail] ** ${tag} (${useCase})`;
+  try {
+    let r = run();
+    if (r && typeof r.toArray === "function") r = r.toArray();   // a cursor only runs when it is read
+    print(`${label}: UNEXPECTED, it ran without an error (expected error ${expectedCode})`);
+  } catch (e) {
+    const verdict = e.code === expectedCode ? "as expected" : `UNEXPECTED, expected error ${expectedCode}`;
+    print(`${label}: error ${e.code} ${e.codeName || ""} (${verdict}): ${e.message}`);
+  }
+}
+
 // [EF1] UC-03 · DESIGNED TO FAIL (error 51091): raw user input in $regex
 // Use case P3-UC-15: Catalogue search with raw user input.
-db.tracks.find(
-  { $or: [ { title: { $regex: "(static", $options: "i" } },
-           { "artist.stage_name": { $regex: "(static", $options: "i" } } ] },
-  { title: 1, "artist.stage_name": 1 }
-);
 // Expected: Error 51091: Regular expression is invalid: missing closing parenthesis.
 // Fix: Escape user text before building a $regex (or search a text index), so input such as ( [
 //      * + ? is matched literally.
+designedToFail("EF1", "P3-UC-15", 51091, () =>
+  db.tracks.find(
+    { $or: [ { title: { $regex: "(static", $options: "i" } },
+             { "artist.stage_name": { $regex: "(static", $options: "i" } } ] },
+    { title: 1, "artist.stage_name": 1 }
+  )
+);
 
 // [EF2] UC-09 · DESIGNED TO FAIL (error 51246): positional $ with no array condition
 // Use case P3-UC-16: Show a recording's matching score without matching on the array.
-db.tracks.find(
-  { title: "Copper Lanterns" },
-  { title: 1, "scores.$": 1 }
-);
 // Expected: Error 51246: positional operator '.$' couldn't find a matching element in the
 //           array.
 // Fix: Positional $ needs a condition on the same array in the filter, as F2 and F5 have.
-*/
+designedToFail("EF2", "P3-UC-16", 51246, () =>
+  db.tracks.find(
+    { title: "Copper Lanterns" },
+    { title: 1, "scores.$": 1 }
+  )
+);

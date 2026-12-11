@@ -25,6 +25,9 @@
   a.dl { font: 12.5px var(--mono); margin-left: 8px; }
   details.err { max-width: 1150px; margin: 14px 0 24px; border: 1px solid #f0b9c2; border-radius: 6px; padding: 8px 14px; background: #fffafa; }
   details.err summary { cursor: pointer; color: #b0303f; font-size: 14px; }
+  figure.bug { margin: 12px 0 8px; max-width: 380px; }
+  figure.bug img { width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 6px; background: #fff; }
+  figure.bug figcaption { font-size: 13px; color: var(--ink-2); margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -175,28 +178,52 @@ db.tracks.find(
   { title: 1, "artist.stage_name": 1, "scores.model.version_label": 1 }
 );</pre>
   </div>
-  <details class="err"><summary>Designed to fail: the block comment at the end of <code>find_queries.js</code> (never executed; approved by the instructor)</summary><pre>/*
+  <details class="err" open><summary>Designed to fail: the labelled section at the end of <code>find_queries.js</code> (runs with the file and reports each error; approved by the instructor)</summary>
+  <figure class="bug"><img src="../design/img/bug_vs_feature.png" alt="Cartoon: a plain bug labelled BUG beside the same bug in a suit labelled FEATURE"><figcaption>Feature, not a bug. These commands fail on purpose: each is wrapped in <code>designedToFail()</code>, which catches the error and prints <code>** [failure test - designed to fail] ** &lt;tag&gt; (&lt;use case&gt;): error &lt;code&gt; &hellip; (as expected)</code>. They are not graded commands.</figcaption></figure>
+<pre>// =============================================================================
+// DESIGNED TO FAIL: two find queries kept for teaching, approved by the INFO 579 instructor.
+// These are NOT graded commands. They run on purpose: each one is wrapped in
+// designedToFail(), which runs it, catches the error MongoDB raises, and prints
+//   ** [failure test - designed to fail] ** &lt;tag&gt; (&lt;use case&gt;): error &lt;code&gt; ... (as expected)
+// If one ever runs WITHOUT an error, or raises a different code, the line says UNEXPECTED.
+// The script carries on either way, so the graded commands above are never affected.
+// =============================================================================
+function designedToFail(tag, useCase, expectedCode, run) {
+  const label = `** [failure test - designed to fail] ** ${tag} (${useCase})`;
+  try {
+    let r = run();
+    if (r &amp;&amp; typeof r.toArray === "function") r = r.toArray();   // a cursor only runs when it is read
+    print(`${label}: UNEXPECTED, it ran without an error (expected error ${expectedCode})`);
+  } catch (e) {
+    const verdict = e.code === expectedCode ? "as expected" : `UNEXPECTED, expected error ${expectedCode}`;
+    print(`${label}: error ${e.code} ${e.codeName || ""} (${verdict}): ${e.message}`);
+  }
+}
+
 // [EF1] UC-03 · DESIGNED TO FAIL (error 51091): raw user input in $regex
 // Use case P3-UC-15: Catalogue search with raw user input.
-db.tracks.find(
-  { $or: [ { title: { $regex: "(static", $options: "i" } },
-           { "artist.stage_name": { $regex: "(static", $options: "i" } } ] },
-  { title: 1, "artist.stage_name": 1 }
-);
 // Expected: Error 51091: Regular expression is invalid: missing closing parenthesis.
 // Fix: Escape user text before building a $regex (or search a text index), so input such as ( [
 //      * + ? is matched literally.
+designedToFail("EF1", "P3-UC-15", 51091, () =&gt;
+  db.tracks.find(
+    { $or: [ { title: { $regex: "(static", $options: "i" } },
+             { "artist.stage_name": { $regex: "(static", $options: "i" } } ] },
+    { title: 1, "artist.stage_name": 1 }
+  )
+);
 
 // [EF2] UC-09 · DESIGNED TO FAIL (error 51246): positional $ with no array condition
 // Use case P3-UC-16: Show a recording's matching score without matching on the array.
-db.tracks.find(
-  { title: "Copper Lanterns" },
-  { title: 1, "scores.$": 1 }
-);
 // Expected: Error 51246: positional operator '.$' couldn't find a matching element in the
 //           array.
 // Fix: Positional $ needs a condition on the same array in the filter, as F2 and F5 have.
-*/</pre></details>
+designedToFail("EF2", "P3-UC-16", 51246, () =&gt;
+  db.tracks.find(
+    { title: "Copper Lanterns" },
+    { title: 1, "scores.$": 1 }
+  )
+);</pre></details>
   <h2>Task 4 &middot; aggregate pipelines: <code>aggregate_pipelines.js</code> <a class="dl" href="../deliverables/aggregate_pipelines.js" download>download</a> <a class="dl" href="../deliverables/aggregate_pipelines.js" target="_blank" rel="noopener">open</a></h2>
   <table class="cov">
     <thead><tr><th>Tag</th><th>Use case</th><th>(a)<br><span>$unwind</span></th><th>(b)<br><span>$group + accumulators</span></th><th>(c)<br><span>$group + $push</span></th><th>(d)<br><span>$filter in $project</span></th><th>(e)<br><span>reshaping $project</span></th></tr></thead>
@@ -428,31 +455,55 @@ db.tracks.aggregate([
       output: { recordings: { $sum: 1 }, titles: { $push: "$title" } } } }
 ]);</pre>
   </div>
-  <details class="err"><summary>Designed to fail: the block comment at the end of <code>aggregate_pipelines.js</code> (never executed; approved by the instructor)</summary><pre>/*
+  <details class="err" open><summary>Designed to fail: the labelled section at the end of <code>aggregate_pipelines.js</code> (runs with the file and reports each error; approved by the instructor)</summary>
+  <figure class="bug"><img src="../design/img/bug_vs_feature.png" alt="Cartoon: a plain bug labelled BUG beside the same bug in a suit labelled FEATURE"><figcaption>Feature, not a bug. These commands fail on purpose: each is wrapped in <code>designedToFail()</code>, which catches the error and prints <code>** [failure test - designed to fail] ** &lt;tag&gt; (&lt;use case&gt;): error &lt;code&gt; &hellip; (as expected)</code>. They are not graded commands.</figcaption></figure>
+<pre>// =============================================================================
+// DESIGNED TO FAIL: two pipelines kept for teaching, approved by the INFO 579 instructor.
+// These are NOT graded commands. They run on purpose: each one is wrapped in
+// designedToFail(), which runs it, catches the error MongoDB raises, and prints
+//   ** [failure test - designed to fail] ** &lt;tag&gt; (&lt;use case&gt;): error &lt;code&gt; ... (as expected)
+// If one ever runs WITHOUT an error, or raises a different code, the line says UNEXPECTED.
+// The script carries on either way, so the graded commands above are never affected.
+// =============================================================================
+function designedToFail(tag, useCase, expectedCode, run) {
+  const label = `** [failure test - designed to fail] ** ${tag} (${useCase})`;
+  try {
+    let r = run();
+    if (r &amp;&amp; typeof r.toArray === "function") r = r.toArray();   // a cursor only runs when it is read
+    print(`${label}: UNEXPECTED, it ran without an error (expected error ${expectedCode})`);
+  } catch (e) {
+    const verdict = e.code === expectedCode ? "as expected" : `UNEXPECTED, expected error ${expectedCode}`;
+    print(`${label}: error ${e.code} ${e.codeName || ""} (${verdict}): ${e.message}`);
+  }
+}
+
 // [EA1] UC-08 · DESIGNED TO FAIL (error 15955): $group without _id
 // Use case P3-UC-17: Model-version report without a grouping key.
-db.tracks.aggregate([
-  { $unwind: "$scores" },
-  { $group: { tracks_scored: { $sum: 1 },
-              mean_entropy: { $avg: "$scores.posterior_entropy" } } }
-]);
 // Expected: Error 15955: a group specification must include an _id.
 // Fix: Use _id: null for one overall total, or a field path such as
 //      "$scores.model.version_label" for one row per version (as A1 does).
+designedToFail("EA1", "P3-UC-17", 15955, () =&gt;
+  db.tracks.aggregate([
+    { $unwind: "$scores" },
+    { $group: { tracks_scored: { $sum: 1 },
+                mean_entropy: { $avg: "$scores.posterior_entropy" } } }
+  ])
+);
 
 // [EA2] UC-04 · DESIGNED TO FAIL (error 2, BadValue): $divide by an empty scores array
 // Use case P3-UC-18: Scoring cost per model run, including unscored uploads.
-db.tracks.aggregate([
-  { $match: { ingest_status: { $ne: "rejected" } } },
-  { $project: { title: 1,
-                seconds_per_score: { $divide: ["$duration", { $size: "$scores" }] } } },
-  { $sort: { seconds_per_score: -1 } }
-]);
 // Expected: Error 2 (BadValue): can't $divide by zero (triggered by the data: 4830 has an empty
 //           scores array).
 // Fix: Match ingest_status "scored" first, or guard the divisor with $cond, so empty score
 //      arrays never reach $divide.
-*/</pre></details>
+designedToFail("EA2", "P3-UC-18", 2, () =&gt;
+  db.tracks.aggregate([
+    { $match: { ingest_status: { $ne: "rejected" } } },
+    { $project: { title: 1,
+                  seconds_per_score: { $divide: ["$duration", { $size: "$scores" }] } } },
+    { $sort: { seconds_per_score: -1 } }
+  ])
+);</pre></details>
   <p class="note">Generated by <code>python project3/scripts/build_queries_page.py</code>. The tests on the <a href="../../index.html#p3/tests" target="_top">Tests</a> page check that these files and the use cases agree.</p>
 </div>
 </body>

@@ -18,8 +18,16 @@ ROOT = Path(__file__).resolve().parents[2]
 DELIV = ROOT / "project3" / "deliverables"
 SRC = ROOT / "project3" / "data" / "p3_use_cases.json"
 PAGE = ROOT / "project3" / "panels" / "queries.html"
+ERR_MARK = "// DESIGNED TO FAIL"     # opens the labelled designed-to-fail section at the end of each file
 REQ = {"1": {"a": "$regex", "b": "$elemMatch", "c": "embedded documents", "d": "positional $", "e": "$nor"},
        "2": {"a": "$unwind", "b": "$group + accumulators", "c": "$group + $push", "d": "$filter in $project", "e": "reshaping $project"}}
+
+
+BUGFIG = ('  <figure class="bug"><img src="../design/img/bug_vs_feature.png" alt="Cartoon: a plain bug labelled BUG '
+          'beside the same bug in a suit labelled FEATURE"><figcaption>Feature, not a bug. These commands fail on purpose: '
+          'each is wrapped in <code>designedToFail()</code>, which catches the error and prints '
+          '<code>** [failure test - designed to fail] ** &lt;tag&gt; (&lt;use case&gt;): error &lt;code&gt; &hellip; (as expected)</code>. '
+          'They are not graded commands.</figcaption></figure>')
 
 
 def esc(s):
@@ -28,12 +36,13 @@ def esc(s):
 
 def commands(name, prefix):
     text = (DELIV / name).read_text(encoding="utf-8").replace("\r\n", "\n")
-    live = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    cut = text.find(ERR_MARK)
+    graded, errs = (text, "") if cut < 0 else (text[:cut], text[text.rfind("// ====", 0, cut):])
+    live = re.sub(r"/\*.*?\*/", "", graded, flags=re.S)
     out = []
     for m in re.finditer(r"(// \[(" + prefix + r"\d+)\][^\n]*\n(?://[^\n]*\n)*)(db\.tracks\.(?:find|aggregate)\(.*?\n\]?\);)", live, re.S):
         out.append((m.group(2), m.group(1) + m.group(3)))
-    errs = re.findall(r"/\*(.*?)\*/", text, re.S)
-    return out, (errs[0].strip("\n") if errs else "")
+    return out, errs.strip("\n")
 
 
 def main():
@@ -65,8 +74,9 @@ def main():
     <p class="meta"><b>Expected:</b> {esc(u["output"])}</p>
     <pre>{esc(src)}</pre>
   </div>''')
-        errblock = (f'  <details class="err"><summary>Designed to fail: the block comment at the end of <code>{name}</code> '
-                    f'(never executed; approved by the instructor)</summary><pre>/*\n{esc(err)}\n*/</pre></details>') if err else ""
+        errblock = (f'  <details class="err" open><summary>Designed to fail: the labelled section at the end of <code>{name}</code> '
+                    f'(runs with the file and reports each error; approved by the instructor)</summary>\n{BUGFIG}\n'
+                    f'<pre>{esc(err)}</pre></details>') if err else ""
         sections.append(f'''  <h2>{title}: <code>{name}</code> <a class="dl" href="../deliverables/{name}" download>download</a> <a class="dl" href="../deliverables/{name}" target="_blank" rel="noopener">open</a></h2>
   <table class="cov">
     <thead><tr><th>Tag</th><th>Use case</th>{head}</tr></thead>
@@ -105,6 +115,9 @@ def main():
   a.dl {{ font: 12.5px var(--mono); margin-left: 8px; }}
   details.err {{ max-width: 1150px; margin: 14px 0 24px; border: 1px solid #f0b9c2; border-radius: 6px; padding: 8px 14px; background: #fffafa; }}
   details.err summary {{ cursor: pointer; color: #b0303f; font-size: 14px; }}
+  figure.bug {{ margin: 12px 0 8px; max-width: 380px; }}
+  figure.bug img {{ width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 6px; background: #fff; }}
+  figure.bug figcaption {{ font-size: 13px; color: var(--ink-2); margin-top: 6px; }}
 </style>
 </head>
 <body>

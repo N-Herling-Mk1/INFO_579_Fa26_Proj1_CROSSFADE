@@ -9,7 +9,8 @@ Reads the graded query files and writes, in project3/nidhi/:
 
 What is kept, word for word: the file header, every command's comment block (tag, Project 1 use cases,
 brief requirements, Project 3 use case, business need, input, expected result) and the designed-to-fail
-block comment at the end. The tests read those comments, so they must stay as they are.
+section at the end (it runs, and each example prints its error as "** [failure test - designed to fail] **").
+The tests read those comments, so they must stay as they are.
 
 What is replaced: the code under each `// [F#]` / `// [A#]` comment, by one stub call that runs and returns
 nothing (it filters on a field no document has). One stub per command keeps the file runnable and keeps one
@@ -28,7 +29,7 @@ OUT = P3 / "nidhi"
 DST = {"find": OUT / "nidhi_find_queries.js", "agg": OUT / "nidhi_aggregate_pipelines.js"}
 TODO_MD = OUT / "NIDHI_TODO.md"
 ZIP = OUT / "nidhi_kit.zip"
-TAG_RE = re.compile(r"^//\s*\[([FA]\d+)\]")          # graded commands only (EF#/EA# live in the block comment)
+TAG_RE = re.compile(r"^//\s*\[([FA]\d+)\]")          # graded commands only (EF#/EA# are in the designed-to-fail section)
 ZIP_DATE = (2026, 12, 11, 0, 0, 0)                   # fixed, so rebuilding unchanged files gives the same zip
 
 BANNER = """// -----------------------------------------------------------------------------
@@ -71,8 +72,8 @@ def starter(kind):
         while i < len(lines) and lines[i].strip().startswith("//"):     # the comment block, kept
             out.append(lines[i])
             i += 1
-        # skip the code: up to the next tag, or the designed-to-fail banner / block comment
-        while i < len(lines) and not TAG_RE.match(lines[i].strip()) and not lines[i].startswith(("/*", "// ====")):
+        # skip the code: up to the next tag, a hand-written "// [** ..." note, or the designed-to-fail banner
+        while i < len(lines) and not TAG_RE.match(lines[i].strip()) and not lines[i].startswith(("/*", "// ====", "// [**")):
             i += 1
         out += stub(kind, tag) + [""]
     if not banner_done:

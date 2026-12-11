@@ -10,8 +10,11 @@
                filter / projection / pipeline) are the same set.
   results      each command returns what its use case expects (rows, and the key values in order where the
                pipeline sorts); the expectations were computed by oracle.py, not by MongoDB.
-  errors       each designed-to-fail example sits in the file's block comment exactly as the use case
-               writes it, and running it on MongoDB raises the error code the use case states.
+  errors       each designed-to-fail example sits in the file's labelled designed-to-fail section, exactly
+               as the use case writes it, wrapped in designedToFail("<tag>", "<use case>", <code>, ...);
+               running it on its own raises the error code the use case states; and running the whole file
+               prints "** [failure test - designed to fail] ** <tag> (<use case>): error <code> ... (as expected)"
+               for it, while the graded commands still run clean (one captured call each).
 
 Run:  python -m pytest project3/tests/test_use_cases.py -v      (repo root)
 """
@@ -24,7 +27,7 @@ from decimal import Decimal
 
 import pytest
 
-from conftest import parse_commands, canon, find_features, agg_features
+from conftest import parse_commands, canon, find_features, agg_features, error_part
 
 FILES = {"find": "finds", "pipeline": "aggs"}
 
@@ -57,11 +60,11 @@ def run(env, built):
     out = {}
     for key in ("finds", "aggs"):
         cmds = parse_commands(env.files[key])
-        calls, err, _ = env.capture(env.files[key])
+        calls, err, cp = env.capture(env.files[key])
         assert err is None, f"{env.files[key].name} raised: {err}"
         assert len(calls) == len(cmds), f"{len(calls)} calls captured for {len(cmds)} tagged commands"
         out[key] = {"cmds": {c.tag: c for c in cmds}, "calls": {c.tag: call for c, call in zip(cmds, calls)},
-                    "text": env.files[key].read_text(encoding="utf-8")}
+                    "text": env.files[key].read_text(encoding="utf-8"), "stdout": cp.stdout}
     print(f"\n[use cases] {len(WORK)} working + {len(ERRS)} designed to fail, from {env.files['p3_use_cases'].name}")
     return out
 
@@ -134,18 +137,33 @@ def test_expected_result(run, u):
 
 
 # ----------------------------------------------------------------------------- designed to fail
+FAIL_LABEL = "** [failure test - designed to fail] **"
+
+
 def executable(code):
-    return "\n".join(l for l in code.splitlines() if l.strip() and not l.strip().startswith("//"))
+    """Code lines only (no comments, no blank lines), each stripped, so indentation does not matter."""
+    return "\n".join(l.strip() for l in code.replace("\r\n", "\n").splitlines() if l.strip() and not l.strip().startswith("//"))
 
 
 @pytest.mark.parametrize("u", ERRS, ids=[u["id"] for u in ERRS])
 def test_error_example_in_file(run, u):
-    text = run[file_key(u)]["text"]
-    blocks = re.findall(r"/\*(.*?)\*/", text, re.S)
-    assert blocks, "the file has no block comment of designed-to-fail examples"
-    assert any(executable(u["code"]) in executable(b) for b in blocks), f"{u['tag']} is not in the block comment as written"
-    assert f"Use case {u['id']}: {u['title']}." in " ".join(l.lstrip("/ ").strip() for l in text.splitlines()), "names its use case"
-    assert executable(u["code"]) not in executable(re.sub(r"/\*.*?\*/", "", text, flags=re.S)), "must not run with the file"
+    text = run[file_key(u)]["text"].replace("\r\n", "\n")
+    errs = error_part(text)
+    assert errs, "the file has no labelled designed-to-fail section (// DESIGNED TO FAIL ...)"
+    code = u["expect"]["error_code"]
+    assert f'designedToFail("{u["tag"]}", "{u["id"]}", {code}, () =>' in errs, \
+        f'{u["tag"]} must run as designedToFail("{u["tag"]}", "{u["id"]}", {code}, () => ...)'
+    assert executable(u["code"]) in executable(errs), f"{u['tag']} is not in the designed-to-fail section as the use case writes it"
+    assert f"Use case {u['id']}: {u['title']}." in " ".join(l.lstrip("/ ").strip() for l in errs.splitlines()), "names its use case"
+    assert executable(u["code"]) not in executable(text[: len(text) - len(errs)]), "must not sit among the graded commands"
+
+
+@pytest.mark.parametrize("u", ERRS, ids=[u["id"] for u in ERRS])
+def test_error_example_reported_when_file_runs(run, u):
+    out = run[file_key(u)]["stdout"]
+    lines = [l for l in out.splitlines() if l.startswith(f"{FAIL_LABEL} {u['tag']} ({u['id']})")]
+    assert len(lines) == 1, f"expected one '{FAIL_LABEL} {u['tag']}' line when the file runs, got {lines}\n{out}"
+    assert f": error {u['expect']['error_code']} " in lines[0] and "(as expected)" in lines[0], lines[0]
 
 
 @pytest.mark.parametrize("u", ERRS, ids=[u["id"] for u in ERRS])

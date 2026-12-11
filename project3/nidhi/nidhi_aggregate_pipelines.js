@@ -7,6 +7,8 @@
 // cases it adapts (UC-##), the brief requirements it covers, its Project 3 use case, the
 // business need, its input, and the result expected on the Project 1 sample data.
 //
+//   [All tags for aggregate_pipelines.js - are coded as A]
+//
 //   tag  use case   title  [brief requirements: 1 = find, 2 = pipelines]
 //   A1   P3-UC-08  Weight each model version by its measured accuracy  [2(a) 2(b) 2(e)]
 //   A2   P3-UC-09  Show genre chips on each recording's page  [2(a) 2(d) 2(e)]
@@ -16,8 +18,12 @@
 //   A6   P3-UC-13  Check payout readiness by country before a royalty run  [2(b) 2(e)]
 //   A7   P3-UC-14  Measure how strongly model versions disagree  [2(a) 2(b)]
 //
-// The block comment at the end holds two examples designed to fail (approved by the INFO 579
-// instructor). Running this file never executes them:
+// [** ALERT ** (Feature not a Bug) ** ALERT **]
+//
+// The section at the end runs two examples designed to fail (approved by the INFO 579
+// instructor, explicitly labelled). Each runs inside designedToFail(), which catches the
+// error and prints a line starting "** [failure test - designed to fail] **" with the error
+// code; the graded commands above are not affected:
 //   EA1  P3-UC-17  Model-version report without a grouping key  [designed to fail]
 //   EA2  P3-UC-18  Scoring cost per model run, including unscored uploads  [designed to fail]
 //
@@ -127,33 +133,52 @@ db.tracks.aggregate([ { $match: { _todo: "A6" } }, { $project: { _id: 1 } } ]); 
 // TODO (Nidhi): write A7 here, then delete the STUB line.
 db.tracks.aggregate([ { $match: { _todo: "A7" } }, { $project: { _id: 1 } } ]);   // STUB: matches no document
 
+// [** ALERT ** (Feature not a Bug) ** ALERT **]
+
 // =============================================================================
 // DESIGNED TO FAIL: two pipelines kept for teaching, approved by the INFO 579 instructor.
-// They are inside a block comment, so running this file never executes them and the
-// graded commands above run clean. To see each error, copy one into mongosh by hand.
+// These are NOT graded commands. They run on purpose: each one is wrapped in
+// designedToFail(), which runs it, catches the error MongoDB raises, and prints
+//   ** [failure test - designed to fail] ** <tag> (<use case>): error <code> ... (as expected)
+// If one ever runs WITHOUT an error, or raises a different code, the line says UNEXPECTED.
+// The script carries on either way, so the graded commands above are never affected.
 // =============================================================================
-/*
+function designedToFail(tag, useCase, expectedCode, run) {
+  const label = `** [failure test - designed to fail] ** ${tag} (${useCase})`;
+  try {
+    let r = run();
+    if (r && typeof r.toArray === "function") r = r.toArray();   // a cursor only runs when it is read
+    print(`${label}: UNEXPECTED, it ran without an error (expected error ${expectedCode})`);
+  } catch (e) {
+    const verdict = e.code === expectedCode ? "as expected" : `UNEXPECTED, expected error ${expectedCode}`;
+    print(`${label}: error ${e.code} ${e.codeName || ""} (${verdict}): ${e.message}`);
+  }
+}
+
 // [EA1] UC-08 · DESIGNED TO FAIL (error 15955): $group without _id
 // Use case P3-UC-17: Model-version report without a grouping key.
-db.tracks.aggregate([
-  { $unwind: "$scores" },
-  { $group: { tracks_scored: { $sum: 1 },
-              mean_entropy: { $avg: "$scores.posterior_entropy" } } }
-]);
 // Expected: Error 15955: a group specification must include an _id.
 // Fix: Use _id: null for one overall total, or a field path such as
 //      "$scores.model.version_label" for one row per version (as A1 does).
+designedToFail("EA1", "P3-UC-17", 15955, () =>
+  db.tracks.aggregate([
+    { $unwind: "$scores" },
+    { $group: { tracks_scored: { $sum: 1 },
+                mean_entropy: { $avg: "$scores.posterior_entropy" } } }
+  ])
+);
 
 // [EA2] UC-04 · DESIGNED TO FAIL (error 2, BadValue): $divide by an empty scores array
 // Use case P3-UC-18: Scoring cost per model run, including unscored uploads.
-db.tracks.aggregate([
-  { $match: { ingest_status: { $ne: "rejected" } } },
-  { $project: { title: 1,
-                seconds_per_score: { $divide: ["$duration", { $size: "$scores" }] } } },
-  { $sort: { seconds_per_score: -1 } }
-]);
 // Expected: Error 2 (BadValue): can't $divide by zero (triggered by the data: 4830 has an empty
 //           scores array).
 // Fix: Match ingest_status "scored" first, or guard the divisor with $cond, so empty score
 //      arrays never reach $divide.
-*/
+designedToFail("EA2", "P3-UC-18", 2, () =>
+  db.tracks.aggregate([
+    { $match: { ingest_status: { $ne: "rejected" } } },
+    { $project: { title: 1,
+                  seconds_per_score: { $divide: ["$duration", { $size: "$scores" }] } } },
+    { $sort: { seconds_per_score: -1 } }
+  ])
+);

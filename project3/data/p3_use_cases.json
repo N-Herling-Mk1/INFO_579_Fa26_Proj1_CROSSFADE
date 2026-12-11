@@ -1,5 +1,5 @@
 {
-  "about": "Project 3 use cases: the Project 2 use cases adapted to the tracks aggregate. Seven use cases for the brief's find requirements (1a-1e) and seven for the aggregate-pipeline requirements (2a-2e), one graded command each, plus two designed-to-fail cases per file. Single source for project3/panels/usecases.html and project3/docs/p3_use_cases.pdf (built by project3/scripts/build_use_cases.py). Expected outputs were taken from running the deliverables on MongoDB 8.0 against collection.json (Dec 11, 2026). The designed-to-fail cases sit in a labelled block comment at the end of each file, approved by the INFO 579 instructor.",
+  "about": "Project 3 use cases: the Project 2 use cases adapted to the tracks aggregate. Seven use cases for the brief's find requirements (1a-1e) and seven for the aggregate-pipeline requirements (2a-2e), one graded command each, plus two designed-to-fail cases per file. Single source for project3/panels/usecases.html and project3/docs/p3_use_cases.pdf (built by project3/scripts/build_use_cases.py). Expected outputs were taken from running the deliverables on MongoDB 8.0 against collection.json (Dec 11, 2026). The designed-to-fail cases run live in a labelled section at the end of each file (approved by the INFO 579 instructor, explicitly labelled): each is wrapped in designedToFail(), which catches the error and prints \"** [failure test - designed to fail] ** <tag> (<use case>): error <code> ... (as expected)\".",
   "updated": "Dec 11, 2026",
   "useCases": [
     {
@@ -526,7 +526,7 @@
       "output": "Error 51091: Regular expression is invalid: missing closing parenthesis.",
       "lesson": "Escape user text before building a $regex (or search a text index), so input such as ( [ * + ? is matched literally.",
       "features": "$regex",
-      "code": "// [EF1] UC-03 · DESIGNED TO FAIL (error 51091): raw user input in $regex\ndb.tracks.find(\n  { $or: [ { title: { $regex: \"(static\", $options: \"i\" } },\n           { \"artist.stage_name\": { $regex: \"(static\", $options: \"i\" } } ] },\n  { title: 1, \"artist.stage_name\": 1 }\n);",
+      "code": "// [EF1] UC-03 · DESIGNED TO FAIL (error 51091): raw user input in $regex\ndb.tracks.find(\n  { $or: [ { title: { $regex: \"(static\", $options: \"i\" } },\n           { \"artist.stage_name\": { $regex: \"(static\", $options: \"i\" } } ] },\n  { title: 1, \"artist.stage_name\": 1 }\n)",
       "covers": [],
       "expect": {
         "error_code": 51091
@@ -551,7 +551,7 @@
       "output": "Error 51246: positional operator '.$' couldn't find a matching element in the array.",
       "lesson": "Positional $ needs a condition on the same array in the filter, as F2 and F5 have.",
       "features": "positional $ projection",
-      "code": "// [EF2] UC-09 · DESIGNED TO FAIL (error 51246): positional $ with no array condition\ndb.tracks.find(\n  { title: \"Copper Lanterns\" },\n  { title: 1, \"scores.$\": 1 }\n);",
+      "code": "// [EF2] UC-09 · DESIGNED TO FAIL (error 51246): positional $ with no array condition\ndb.tracks.find(\n  { title: \"Copper Lanterns\" },\n  { title: 1, \"scores.$\": 1 }\n)",
       "covers": [],
       "expect": {
         "error_code": 51246
@@ -576,7 +576,7 @@
       "output": "Error 15955: a group specification must include an _id.",
       "lesson": "Use _id: null for one overall total, or a field path such as \"$scores.model.version_label\" for one row per version (as A1 does).",
       "features": "$unwind, $group",
-      "code": "// [EA1] UC-08 · DESIGNED TO FAIL (error 15955): $group without _id\ndb.tracks.aggregate([\n  { $unwind: \"$scores\" },\n  { $group: { tracks_scored: { $sum: 1 },\n              mean_entropy: { $avg: \"$scores.posterior_entropy\" } } }\n]);",
+      "code": "// [EA1] UC-08 · DESIGNED TO FAIL (error 15955): $group without _id\ndb.tracks.aggregate([\n  { $unwind: \"$scores\" },\n  { $group: { tracks_scored: { $sum: 1 },\n              mean_entropy: { $avg: \"$scores.posterior_entropy\" } } }\n])",
       "covers": [],
       "expect": {
         "error_code": 15955
@@ -601,7 +601,7 @@
       "output": "Error 2 (BadValue): can't $divide by zero (triggered by the data: 4830 has an empty scores array).",
       "lesson": "Match ingest_status \"scored\" first, or guard the divisor with $cond, so empty score arrays never reach $divide.",
       "features": "$match, $project, $divide, $size",
-      "code": "// [EA2] UC-04 · DESIGNED TO FAIL (error 2, BadValue): $divide by an empty scores array\ndb.tracks.aggregate([\n  { $match: { ingest_status: { $ne: \"rejected\" } } },\n  { $project: { title: 1,\n                seconds_per_score: { $divide: [\"$duration\", { $size: \"$scores\" }] } } },\n  { $sort: { seconds_per_score: -1 } }\n]);",
+      "code": "// [EA2] UC-04 · DESIGNED TO FAIL (error 2, BadValue): $divide by an empty scores array\ndb.tracks.aggregate([\n  { $match: { ingest_status: { $ne: \"rejected\" } } },\n  { $project: { title: 1,\n                seconds_per_score: { $divide: [\"$duration\", { $size: \"$scores\" }] } } },\n  { $sort: { seconds_per_score: -1 } }\n])",
       "covers": [],
       "expect": {
         "error_code": 2
