@@ -1,4 +1,4 @@
-"""Build Nidhi's starter kit for Project 3 (site page: Project 3 > nidhi #to_do, route #p3/nidhi).
+"""Build Nidhi's starter kit for Project 3 (site page: Project 3 > Nidhi #todo, route #p3/nidhi).
 
     python project3/scripts/build_nidhi_kit.py          (repo root; standard library only)
 
