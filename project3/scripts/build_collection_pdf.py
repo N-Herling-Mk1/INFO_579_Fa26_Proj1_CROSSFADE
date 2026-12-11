@@ -83,9 +83,10 @@ def main():
     boundary = (
         "We drew the aggregate boundary around the <b>track</b>: one document per recording, holding its artist and "
         "every model's score with its genre probabilities. "
-        "The track is the unit the business writes and reads as a whole: ingest writes a recording once with all its "
-        "scores, and station matching reads one recording with its score under the station's model, so embedding "
-        "removes the three-table join from every station refill. "
+        "A recording is written once, with all of its scores, when it is uploaded, and every station refill reads it "
+        "back with its score under that station's model. "
+        "Because those rows share one document, a refill no longer joins <i>track</i>, <i>track_score</i> and "
+        "<i>genre_probability</i>. "
         "The <i>artist</i>, <i>scoring_model</i> and <i>genre</i> rows are copied in because they are small and "
         "change rarely or never; this also lets payout runs filter by an artist's country and verification without "
         "a lookup. "
