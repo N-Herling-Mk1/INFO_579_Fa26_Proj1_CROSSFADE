@@ -26,6 +26,7 @@ deliverables/      the five graded files
 submission/        project03_info579_group_1.zip (the five files, flat)
 data/              p3_use_cases.json: the use cases, single source for the use-case page, PDF, queries page and tests
 tests/             pytest suite (150 tests, see tests/README.md) + p3_test_kit.zip (tests and every input, flat)
+local_run/         p3_local_run.zip (submission zip + test kit + run_local.ps1 + RUN_LOCAL.md): run everything on a fresh machine
 nidhi/             partner starter kit: NIDHI_TODO.md, nidhi_find_queries.js, nidhi_aggregate_pipelines.js, nidhi_kit.zip
 bson/              collection.bson: the same 15 documents as binary BSON (companion, not graded)
 brief/             info579_project03.pdf
@@ -45,6 +46,7 @@ python project3/scripts/build_use_cases.py        # usecases.html + docs/p3_use_
 python project3/scripts/build_queries_page.py     # queries.html                           (from the two .js files)
 python project3/scripts/build_tests_page.py       # tests.html + tests/p3_test_kit.zip
 python project3/scripts/build_submission_zip.py   # submission/project03_info579_group_1.zip
+python project3/scripts/build_local_run.py        # local_run/p3_local_run.zip (after the two above)
 python project3/scripts/build_nidhi_kit.py        # nidhi/ starters + nidhi_kit.zip
 ```
 
