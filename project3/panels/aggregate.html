@@ -39,14 +39,16 @@
   .defn ul { margin: 6px 0; padding-left: 18px; }
   .defn .src { font: 12px var(--mono); color: var(--ink-2); }
   h2.top-h { font-size: 22px; margin: 26px 0 8px; }
-  ul.req { margin: 8px 0; padding-left: 20px; max-width: 1240px; }
-  ul.req li { margin: 0 0 8px; line-height: 1.55; max-width: none; }
-  ul.req .lnk { font: 12.5px var(--mono); white-space: nowrap; }
-  p.den { max-width: 1240px; line-height: 1.55; margin: 6px 0 10px; }
-  table.keys2 { border-collapse: collapse; font-size: 14px; margin: 6px 0 18px; }
-  table.keys2 th { font: 600 12px var(--body); color: var(--ink-2); background: #f3f7fa; text-align: left; padding: 6px 10px; border: 1px solid var(--rule); }
-  table.keys2 td { padding: 6px 10px; border: 1px solid var(--rule); vertical-align: top; }
-  table.keys2 tr.tot td { font-weight: 700; background: #f8fbfd; }
+  .brief-req { max-width: 960px; margin: 14px 0 22px; padding: 14px 20px 10px; border: 1px solid var(--rule); border-radius: 6px; background: #fff; font-family: Helvetica, Arial, sans-serif; color: #0f1b26; }
+  .brief-req h2 { font: italic 700 17px Helvetica, Arial, sans-serif; border: 0; padding: 0; margin: 0 0 8px; color: #0f1b26; }
+  .brief-req ul { margin: 0 0 8px; padding-left: 20px; }
+  .brief-req li { font-size: 15px; line-height: 1.45; margin: 0 0 6px; max-width: none; }
+  .brief-req p { font-size: 15px; line-height: 1.45; margin: 4px 0 10px; max-width: none; }
+  .brief-req table { border-collapse: collapse; width: 100%; font-size: 12.5px; margin: 0 0 8px; }
+  .brief-req th { text-align: left; font-weight: 400; background: #f3f7fa; padding: 3px 6px; border-bottom: 1px solid #cfd9e2; }
+  .brief-req td { padding: 3px 6px; border-bottom: 1px solid #cfd9e2; vertical-align: top; }
+  .brief-req tr.tot td { font-weight: 700; }
+  .brief-req p.src { font-size: 12.5px; color: #4a5a68; margin: 6px 0 2px; }
   table.outline { border-collapse: collapse; width: 100%; max-width: 1240px; font-size: 14px; margin: 8px 0 14px; }
   table.outline th { font: 600 12px var(--body); color: var(--ink-2); background: #f3f7fa; text-align: left; padding: 7px 10px; border: 1px solid var(--rule); }
   table.outline td { padding: 8px 10px; border: 1px solid var(--rule); vertical-align: top; line-height: 1.5; }
@@ -67,12 +69,35 @@
 <div class="panel wide">
   <h1>Aggregate boundary</h1>
   <p class="group-line">Project 3 &middot; Task 1 &middot; decided Nov 10, 2026 &middot; built into <code>collection.json</code> Nov 22, 2026</p>
-  <p class="lede">The top of this page is our aggregate boundary: what an aggregate boundary is, the boundary we drew, how it meets each Task 1 requirement, and <code>collection.pdf</code> sentence by sentence. The rest of the page is the decision process behind it.</p>
+  <p class="lede">Task 1 at a glance: the brief&rsquo;s three requirements and how our collection meets them. Below that: what an aggregate boundary is, the boundary we drew, <code>collection.pdf</code> sentence by sentence, and then the decision process behind it.</p>
   <div class="toolbar top-dl">
     <a class="btn primary" href="../deliverables/collection.pdf" download>Download collection.pdf</a>
     <a class="btn" href="../deliverables/collection.pdf" target="_blank" rel="noopener">Open collection.pdf</a>
     <a class="btn" href="../deliverables/collection.json" download>Download collection.json</a>
   </div>
+
+  <section class="brief-req" id="brief-req">
+    <h2>The brief&rsquo;s requirements for Task 1</h2>
+    <ul>
+      <li><b>At least 3 related tables.</b> Six, each joined by Project 1 foreign keys: <i>track</i> &rarr; <i>artist</i>; <i>track_score</i> &rarr; <i>track</i>, <i>scoring_model</i>, <i>genre</i>; <i>genre_probability</i> &rarr; <i>track_score</i>, <i>genre</i>.</li>
+      <li><b>At least 5 documents with fields and embedded documents.</b> 15 documents, one per track: the track's fields, an embedded <i>artist</i> document and a <i>scores</i> array (27 scores); each score embeds its <i>model</i> and <i>top_genre</i> documents and 10 genre probabilities (270 in all), each embedding its <i>genre</i>.</li>
+      <li><b>All fields, primary keys kept, foreign keys discarded.</b> Of the 36 columns, the 7 foreign-key columns are dropped and the other 29 kept. Standalone primary keys stay; the keys of <i>track_score</i> and <i>genre_probability</i> consist only of foreign keys, so they live on as <i>_id</i> + <i>model_id</i> (+ <i>genre_id</i>).</li>
+    </ul>
+    <p><b>How we denormalized.</b> From <i>track</i> we followed each foreign key: many-to-one links became embedded copies of the referenced row (<i>artist</i>, <i>scoring_model</i>, <i>genre</i>), one-to-many links became arrays of embedded documents (<i>track_score</i>, <i>genre_probability</i>), and the foreign-key columns were dropped.</p>
+    <table>
+      <thead><tr><th>Project 1 table</th><th>Fields kept</th><th>Primary key in the document</th><th>FK columns dropped</th></tr></thead>
+      <tbody>
+        <tr><td>track</td><td>6 of 7</td><td>track_id &rarr; _id</td><td>artist_id</td></tr>
+        <tr><td>artist</td><td>6 of 6</td><td>artist.artist_id</td><td>none</td></tr>
+        <tr><td>track_score</td><td>5 of 8</td><td>(track_id, model_id) &rarr; _id + scores[].model.model_id</td><td>track_id, model_id, genre_id</td></tr>
+        <tr><td>scoring_model</td><td>8 of 8</td><td>scores[].model.model_id</td><td>none</td></tr>
+        <tr><td>genre_probability</td><td>1 of 4</td><td>(track_id, model_id, genre_id) &rarr; _id + model_id + genre.genre_id</td><td>track_id, model_id, genre_id</td></tr>
+        <tr><td>genre</td><td>3 of 3</td><td>top_genre.genre_id; probabilities[].genre.genre_id</td><td>none</td></tr>
+        <tr class="tot"><td>6 tables</td><td>29 of 36</td><td></td><td>7</td></tr>
+      </tbody>
+    </table>
+    <p class="src">The same text and table close <code>collection.pdf</code>. In depth below: <a href="#boundary">the boundary and its joins</a> &middot; <a href="#stub">a full document</a> &middot; <a href="#keys">every key</a> &middot; <a href="#step3">embed or reference</a>.</p>
+  </section>
 
   <div class="defn" id="definition">
     <h2>What an aggregate boundary is</h2>
@@ -88,25 +113,6 @@
 
   <h2 class="top-h" id="ours">Our aggregate boundary</h2>
   <div class="callout"><p><strong>Decision: one document per track.</strong> Six Project 1 tables, joined by foreign keys, are denormalized into one <code>tracks</code> collection: <code>track</code> (the root), <code>artist</code>, <code>track_score</code>, <code>scoring_model</code>, <code>genre_probability</code> and <code>genre</code>. <code>play</code> and the listener-side tables (<code>listener</code>, <code>station</code>, <code>station_blend</code>) stay outside.</p></div>
-  <h3 id="brief-req">The brief&rsquo;s requirements for Task 1</h3>
-  <ul class="req">
-    <li><span class="rq"><b>At least 3 related tables.</b> Six, each joined by Project 1 foreign keys: <i>track</i> &rarr; <i>artist</i>; <i>track_score</i> &rarr; <i>track</i>, <i>scoring_model</i>, <i>genre</i>; <i>genre_probability</i> &rarr; <i>track_score</i>, <i>genre</i>.</span> <span class="lnk"><a href="#boundary">&sect;2</a></span></li>
-    <li><span class="rq"><b>At least 5 documents with fields and embedded documents.</b> 15 documents, one per track: the track's fields, an embedded <i>artist</i> document and a <i>scores</i> array (27 scores); each score embeds its <i>model</i> and <i>top_genre</i> documents and 10 genre probabilities (270 in all), each embedding its <i>genre</i>.</span> <span class="lnk"><a href="#stub">&sect;5</a></span></li>
-    <li><span class="rq"><b>All fields, primary keys kept, foreign keys discarded.</b> Of the 36 columns, the 7 foreign-key columns are dropped and the other 29 kept. Standalone primary keys stay; the keys of <i>track_score</i> and <i>genre_probability</i> consist only of foreign keys, so they live on as <i>_id</i> + <i>model_id</i> (+ <i>genre_id</i>).</span> <span class="lnk"><a href="#keys">Keys</a></span></li>
-  </ul>
-  <p class="den"><b>How we denormalized.</b> From <i>track</i> we followed each foreign key: many-to-one links became embedded copies of the referenced row (<i>artist</i>, <i>scoring_model</i>, <i>genre</i>), one-to-many links became arrays of embedded documents (<i>track_score</i>, <i>genre_probability</i>), and the foreign-key columns were dropped.</p>
-  <table class="keys2">
-    <thead><tr><th>Project 1 table</th><th>Fields kept</th><th>Primary key in the document</th><th>FK columns dropped</th></tr></thead>
-    <tbody>
-      <tr><td><code>track</code></td><td>6 of 7</td><td><code>track_id</code> &rarr; <code>_id</code></td><td><code>artist_id</code></td></tr>
-      <tr><td><code>artist</code></td><td>6 of 6</td><td><code>artist.artist_id</code></td><td>none</td></tr>
-      <tr><td><code>track_score</code></td><td>5 of 8</td><td>(<code>track_id</code>, <code>model_id</code>) &rarr; <code>_id</code> + <code>scores[].model.model_id</code></td><td><code>track_id</code>, <code>model_id</code>, <code>genre_id</code></td></tr>
-      <tr><td><code>scoring_model</code></td><td>8 of 8</td><td><code>scores[].model.model_id</code></td><td>none</td></tr>
-      <tr><td><code>genre_probability</code></td><td>1 of 4</td><td>(<code>track_id</code>, <code>model_id</code>, <code>genre_id</code>) &rarr; <code>_id</code> + <code>model_id</code> + <code>genre.genre_id</code></td><td><code>track_id</code>, <code>model_id</code>, <code>genre_id</code></td></tr>
-      <tr><td><code>genre</code></td><td>3 of 3</td><td><code>top_genre.genre_id</code>; <code>probabilities[].genre.genre_id</code></td><td>none</td></tr>
-      <tr class="tot"><td>6 tables</td><td>29 of 36</td><td></td><td>7</td></tr>
-    </tbody>
-  </table>
   <h3>The narrative, sentence by sentence</h3>
   <p>Each sentence of the narrative part of <code>collection.pdf</code>, in order, with what we picked or did and where it is argued in depth below.</p>
   <table class="outline">
@@ -135,6 +141,7 @@
   </div>
 
   <nav class="toc">
+    <a href="#brief-req">Requirements</a>
     <a href="#definition">Definition</a>
     <a href="#ours">Our boundary</a>
     <a href="#process">1&nbsp;How we got there</a>
@@ -332,6 +339,7 @@
       <tr><td>Dec 10, 2026</td><td>This page: the decision written up with the lecture's four steps, the candidate roots, and the embed-or-reference test.</td></tr>
       <tr><td>Dec 10, 2026</td><td><code>collection.pdf</code> rewritten in three parts: the Project 1 business plan (with the BEARDOWN, FORGE and CROSSFADE images), the boundary and its motivation, and one sentence on its place in the business plan; still one page. Rebuilt by <code>python project3/scripts/build_collection_pdf.py</code>; the top of this page mirrors it sentence by sentence.</td></tr>
       <tr><td>Dec 10, 2026</td><td>The three Task 1 requirements (related tables, documents with embedded documents, all fields with primary keys kept and foreign keys dropped) stated explicitly, with one sentence on how we denormalized and a per-table key table; added to <code>collection.pdf</code> (still one page) and to the top of this page.</td></tr>
+      <tr><td>Dec 10, 2026</td><td>Page reordered: the requirements block, styled like the end of <code>collection.pdf</code>, now opens the page; the definition, the boundary and the narrative follow, then the decision process.</td></tr>
     </tbody>
   </table>
   </div>
