@@ -55,6 +55,22 @@
   <h1>Project 3: NoSQL Database</h1>
   <p class="group-line">INFO 579 &middot; info579_group_1 &middot; Herling, Nathan &middot; Pabari, Nidhi Nilesh &middot; due Dec 13, 2026 11:59 PM</p>
   <p class="lede">Part of the Project 1 database moved into MongoDB as one denormalized collection, then queried with <code>find</code> and aggregation pipelines.</p>
+  <h2 id="deliverables">Deliverables and downloads</h2>
+  <table class="deltable">
+    <thead><tr><th>File</th><th>Task</th><th>Weight</th><th>Status</th><th>Download</th></tr></thead>
+    <tbody>
+      <tr><td><code>collection.json</code><span class="sub">The collection as MongoDB Extended JSON (text), 15 documents</span></td><td>1</td><td>25%</td><td><span class="mark done">built &middot; tested</span></td><td><a class="dl" href="../deliverables/collection.json" download title="Download collection.json"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
+      <tr class="comp"><td><code>collection.bson</code><span class="sub">The same 15 documents as binary BSON; companion, not in the zip</span></td><td>1</td><td>(companion)</td><td><span class="mark ready">built &middot; round-trip checked</span></td><td><a class="dl" href="../bson/collection.bson" download title="Download collection.bson"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
+      <tr><td><code>collection.pdf</code><span class="sub">Short paragraph: why this boundary fits the business plan</span></td><td>1</td><td>(with the .json)</td><td><span class="mark done">rewritten Dec 10</span></td><td><a class="dl" href="../deliverables/collection.pdf" download title="Download collection.pdf"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
+      <tr><td><code>collection_creation.js</code><span class="sub">Statements that create the collection</span></td><td>2</td><td>25%</td><td><span class="mark done">built &middot; tested</span></td><td><a class="dl" href="../deliverables/collection_creation.js" download title="Download collection_creation.js"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
+      <tr><td><code>find_queries.js</code><span class="sub">5&ndash;7 <code>find</code> queries with filter and projection</span></td><td>3</td><td>25%</td><td><span class="mark done">7 queries &middot; tested</span></td><td><a class="dl" href="../deliverables/find_queries.js" download title="Download find_queries.js"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
+      <tr><td><code>aggregate_pipelines.js</code><span class="sub">5&ndash;7 pipelines, at least 2 counted stages each</span></td><td>4</td><td>25%</td><td><span class="mark done">6 pipelines &middot; tested</span></td><td><a class="dl" href="../deliverables/aggregate_pipelines.js" download title="Download aggregate_pipelines.js"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
+      <tr class="zip"><td><code>project03_info579_group_1.zip</code><span class="sub">The five files only, flat, uploaded to D2L</span></td><td>Submit</td><td>100%</td><td><span class="mark done">built Dec 11</span></td><td><a class="dl" href="../submission/project03_info579_group_1.zip" download title="Download project03_info579_group_1.zip"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
+    </tbody>
+  </table>
+  <div class="toolbar"><a class="btn primary dlbig" href="../submission/project03_info579_group_1.zip" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Download the whole project (project03_info579_group_1.zip)</a></div>
+  <p class="note">The graded files are in <code>project3/deliverables/</code>. The zip holds those five files only and is rebuilt by <code>python project3/scripts/build_submission_zip.py</code> (rerun it after any deliverable changes; the build is reproducible, so an unchanged rebuild leaves git clean). <code>collection.bson</code> is built from <code>collection.json</code> by <code>python project3/scripts/build_collection_bson.py</code> (needs <code>pymongo</code>); it holds the same 15 documents as binary BSON, one after another (the <code>mongodump</code> layout), and loads with <code>mongorestore --db crossfade --collection tracks collection.bson</code>. The brief names <code>collection.json</code>, so the binary copy stays out of the zip. The brief says to upload to &ldquo;the assignment of project 1 Dropbox&rdquo;, which looks like a copy-paste slip: check the D2L assignment name before submitting.</p>
+
   <div class="status">
     <div class="sum"><b>29 of 30</b> brief requirements met &middot; <span class="st todo">#_todo</span> 1 left: upload to D2L</div>
     <div class="bar" role="progressbar" aria-valuenow="97" aria-valuemin="0" aria-valuemax="100"><span style="width:97%"></span></div>
@@ -116,21 +132,6 @@
   <p class="note">1 of 4 done. The Draft queries and Unit tests pages below still show the Nov 10 plan; the final queries are the files themselves.</p>
 
 
-  <h2 id="deliverables">Deliverables and downloads</h2>
-  <table class="deltable">
-    <thead><tr><th>File</th><th>Task</th><th>Weight</th><th>Status</th><th>Download</th></tr></thead>
-    <tbody>
-      <tr><td><code>collection.json</code><span class="sub">The collection as MongoDB Extended JSON (text), 15 documents</span></td><td>1</td><td>25%</td><td><span class="mark done">built &middot; tested</span></td><td><a class="dl" href="../deliverables/collection.json" download title="Download collection.json"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
-      <tr class="comp"><td><code>collection.bson</code><span class="sub">The same 15 documents as binary BSON; companion, not in the zip</span></td><td>1</td><td>(companion)</td><td><span class="mark ready">built &middot; round-trip checked</span></td><td><a class="dl" href="../bson/collection.bson" download title="Download collection.bson"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
-      <tr><td><code>collection.pdf</code><span class="sub">Short paragraph: why this boundary fits the business plan</span></td><td>1</td><td>(with the .json)</td><td><span class="mark done">rewritten Dec 10</span></td><td><a class="dl" href="../deliverables/collection.pdf" download title="Download collection.pdf"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
-      <tr><td><code>collection_creation.js</code><span class="sub">Statements that create the collection</span></td><td>2</td><td>25%</td><td><span class="mark done">built &middot; tested</span></td><td><a class="dl" href="../deliverables/collection_creation.js" download title="Download collection_creation.js"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
-      <tr><td><code>find_queries.js</code><span class="sub">5&ndash;7 <code>find</code> queries with filter and projection</span></td><td>3</td><td>25%</td><td><span class="mark done">7 queries &middot; tested</span></td><td><a class="dl" href="../deliverables/find_queries.js" download title="Download find_queries.js"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
-      <tr><td><code>aggregate_pipelines.js</code><span class="sub">5&ndash;7 pipelines, at least 2 counted stages each</span></td><td>4</td><td>25%</td><td><span class="mark done">6 pipelines &middot; tested</span></td><td><a class="dl" href="../deliverables/aggregate_pipelines.js" download title="Download aggregate_pipelines.js"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
-      <tr class="zip"><td><code>project03_info579_group_1.zip</code><span class="sub">The five files only, flat, uploaded to D2L</span></td><td>Submit</td><td>100%</td><td><span class="mark done">built Dec 11</span></td><td><a class="dl" href="../submission/project03_info579_group_1.zip" download title="Download project03_info579_group_1.zip"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sz">download</span></a></td></tr>
-    </tbody>
-  </table>
-  <div class="toolbar"><a class="btn primary dlbig" href="../submission/project03_info579_group_1.zip" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v9M4 7l4 4 4-4M2.5 14h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Download the whole project (project03_info579_group_1.zip)</a></div>
-  <p class="note">The graded files are in <code>project3/deliverables/</code>. The zip holds those five files only and is rebuilt by <code>python project3/scripts/build_submission_zip.py</code> (rerun it after any deliverable changes; the build is reproducible, so an unchanged rebuild leaves git clean). <code>collection.bson</code> is built from <code>collection.json</code> by <code>python project3/scripts/build_collection_bson.py</code> (needs <code>pymongo</code>); it holds the same 15 documents as binary BSON, one after another (the <code>mongodump</code> layout), and loads with <code>mongorestore --db crossfade --collection tracks collection.bson</code>. The brief names <code>collection.json</code>, so the binary copy stays out of the zip. The brief says to upload to &ldquo;the assignment of project 1 Dropbox&rdquo;, which looks like a copy-paste slip: check the D2L assignment name before submitting.</p>
 
   <h2>The plan</h2>
   <div class="plan-cards">
@@ -156,11 +157,18 @@
   </ol>
 </div>
 <script>
-/* Fill each download button with the file's real size (HEAD request); falls back to "download". */
+/* Fill each download button with the file's real size. GitHub Pages gzips text files, so a HEAD
+   response's content-length is the compressed size; when the response is compressed, fetch the file
+   and measure the decoded bytes instead. Falls back to "download" on any error. */
+function fmt(n) { return n < 1024 ? n + " B" : (n / 1024).toFixed(n < 10240 ? 1 : 0) + " KB"; }
 document.querySelectorAll("a.dl").forEach(function (a) {
-  fetch(a.getAttribute("href"), { method: "HEAD", cache: "no-store" }).then(function (r) {
+  var href = a.getAttribute("href"), out = a.querySelector(".sz");
+  fetch(href, { method: "HEAD", cache: "no-store" }).then(function (r) {
+    if (!r.ok) return;
     var n = +r.headers.get("content-length");
-    if (r.ok && n) a.querySelector(".sz").textContent = n < 1024 ? n + " B" : (n / 1024).toFixed(n < 10240 ? 1 : 0) + " KB";
+    if (n && !r.headers.get("content-encoding")) { out.textContent = fmt(n); return; }
+    return fetch(href, { cache: "no-store" }).then(function (g) { return g.arrayBuffer(); })
+      .then(function (b) { out.textContent = fmt(b.byteLength); });
   }).catch(function () {});
 });
 </script>
