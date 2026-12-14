@@ -20,8 +20,8 @@
 </style>
 <style>
   .deltable td:nth-child(5) { white-space: nowrap; width: 1%; }
-  a.dl { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 7px; border: 1px solid #b9dcec; border-radius: 4px; background: var(--cyan-wash); color: var(--cyan); font: 12px var(--mono); text-decoration: none; transition: background .12s, color .12s; }
-  a.dl svg { width: 15px; height: 15px; transition: transform .15s; }
+  a.dl { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-width: 120px; box-sizing: border-box; padding: 6px 16px 6px 12px; border: 1.5px solid #b9dcec; border-radius: 9px; background: var(--cyan-wash); color: var(--cyan); font: 600 18px var(--mono); text-decoration: none; transition: background .12s, color .12s; }
+  a.dl svg { width: 22px; height: 22px; flex: none; transition: transform .15s; }
   a.dl:hover { background: var(--cyan); color: #fff; border-color: var(--cyan); }
   a.dl:hover svg { transform: translateY(2px); }
   a.dl:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
@@ -30,7 +30,9 @@
   tr.zip td { background: #e2f1fb; }
   tr.extra td { background: #fff8e1; }
   tr.extra td:first-child { box-shadow: inset 4px 0 0 #e0aa2e; }
-  .deltable a.dl + a.dl { margin-left: 4px; }
+  .deltable a.dl + a.dl { margin-left: 6px; }
+  .deltable td:nth-child(5) { vertical-align: middle; }
+  .deltable td:nth-child(3) { white-space: nowrap; }
   .legend.rowkey { margin: 6px 0 10px; }
   .legend.rowkey .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
   .sw.main { background: #f0f8fd; border: 1px solid #b9dcec; box-shadow: inset 4px 0 0 #2b8fd6; }
